@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ColorOS Customizer</string>
+    <string name="widget_clock_description">ColorOS Rock clock widget</string>
 </resources>

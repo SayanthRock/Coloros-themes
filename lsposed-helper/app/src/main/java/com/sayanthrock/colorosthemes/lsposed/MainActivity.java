@@ -212,6 +212,12 @@ public class MainActivity extends Activity {
         addFreeModeCard();
         addSectionTitle("Device compatibility", "Status-first support for OPPO, OnePlus, realme, Android 15, Android 16, and Android 17");
         addPlainCard(DeviceCompatibility.supportReport(this));
+        addFeatureCard("Full Customiser", "Themes, wallpaper, icons, fonts, AOD, status bar, widgets for OPPO, realme, OnePlus.", "New", COLOR_ACCENT, new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                startActivity(new Intent(MainActivity.this, FullCustomizerActivity.class));
+            }
+        });
         addFeatureCard("Theme Layers", "Wallpaper, lock screen, icons, overlays, and visual layer labels.", "Safe", COLOR_SUCCESS, tabClick(TAB_THEME));
         addFeatureCard("Rootd Health", "Detect root managers, LSPosed manager visibility, module targets, and systemless safety state.", "Root", COLOR_ACCENT, tabClick(TAB_ROOTD));
         addFeatureCard("Performance", "Startup-focused layout, display shortcuts, and lag checklist.", "Fast", COLOR_ACCENT, tabClick(TAB_TOOLS));

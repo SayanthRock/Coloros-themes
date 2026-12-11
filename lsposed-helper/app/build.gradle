@@ -10,8 +10,8 @@ android {
         applicationId 'com.sayanthrock.colorosthemes.lsposed'
         minSdk 26
         targetSdk 35
-        versionCode 14
-        versionName '0.8.0'
+        versionCode 15
+        versionName '0.9.0'
     }
 
     buildFeatures {
@@ -44,4 +44,5 @@ dependencies {
     // Compile against the legacy Xposed API used by the LSPosed hook sources.
     // The API is not packaged into the helper APK itself.
     compileOnly 'de.robv.android.xposed:api:82'
+    testImplementation 'junit:junit:4.13.2'
 }
