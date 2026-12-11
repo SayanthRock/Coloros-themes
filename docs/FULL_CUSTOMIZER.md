@@ -39,3 +39,5 @@ faking them:
 A normal app cannot replace the system font, restyle System UI, or change
 another app's icon system-wide on an unrooted phone. Those actions open
 the brand surface that can do it, or explain the grant/root required.
+
+CI note: debug APK and module ZIP workflows verify this feature.
