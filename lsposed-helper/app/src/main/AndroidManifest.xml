@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
@@ -26,6 +29,19 @@
         <package android:name="com.oplus.notificationmanager" />
         <package android:name="com.oplus.ota" />
         <package android:name="com.android.wallpaper.livepicker" />
+            <package android:name="com.heytap.themestore" />
+            <package android:name="com.coloros.themestore" />
+            <package android:name="com.realme.themestore" />
+            <package android:name="com.oneplus.themestore" />
+            <package android:name="com.android.thememanager" />
+            <package android:name="com.oplus.launcher" />
+            <package android:name="com.coloros.launcher" />
+            <package android:name="com.realme.launcher" />
+            <package android:name="net.oneplus.launcher" />
+            <package android:name="com.miui.home" />
+            <package android:name="moe.shizuku.privileged.api" />
+            <package android:name="com.oplus.aod" />
+            <package android:name="com.coloros.aod" />
     </queries>
 
     <application
@@ -49,5 +65,13 @@
         <activity android:name=".ThemeTargetSelectionActivity" android:exported="false" />
         <activity android:name=".MainActivity" android:exported="false" />
         <activity android:name=".PermissionCenterActivity" android:exported="false" />
+        <activity android:name=".FullCustomizerActivity" android:exported="false" />
+        <receiver android:name=".ClockWidgetProvider" android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/widget_clock_info" />
+        </receiver>
     </application>
 </manifest>
