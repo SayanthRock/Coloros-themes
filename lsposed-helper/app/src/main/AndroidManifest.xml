@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
+    <!-- Special access, granted by the user on the system screen; powers font size / time format / battery %. -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
@@ -16,6 +18,7 @@
         <package android:name="me.bmax.apatch" />
         <package android:name="org.lsposed.manager" />
         <package android:name="org.lsposed.manager.debug" />
+        <package android:name="moe.shizuku.privileged.api" />
         <package android:name="com.android.systemui" />
         <package android:name="com.android.settings" />
         <package android:name="com.android.launcher" />
@@ -26,6 +29,10 @@
         <package android:name="com.oplus.notificationmanager" />
         <package android:name="com.oplus.ota" />
         <package android:name="com.android.wallpaper.livepicker" />
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
     </queries>
 
     <application
@@ -36,15 +43,18 @@
         android:theme="@android:style/Theme.Material.NoActionBar">
 
         <meta-data android:name="xposedmodule" android:value="true" />
-        <meta-data android:name="xposeddescription" android:value="Free-first Android 15/16/17 ColorOS customization, Rootd diagnostics, wallpaper, theme, and support helper for tested OPPO, OnePlus, and realme devices" />
+        <meta-data android:name="xposeddescription" android:value="Rock Customizer: free, no-root-first customization for OPPO, OnePlus and realme — wallpaper, gradients, font size, battery %, time format, Theme Store, backup/restore, diagnostics, honest root/Shizuku/ADB paths" />
         <meta-data android:name="xposedminversion" android:value="82" />
 
-        <activity android:name=".RootdSystemCustomizerActivity" android:exported="true">
+        <!-- v1 customer launcher: every option real, brand-surface, or honestly labelled. -->
+        <activity android:name=".RockCustomizerActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Existing screens preserved, reachable from Advanced tab. -->
+        <activity android:name=".RootdSystemCustomizerActivity" android:exported="false" />
         <activity android:name=".CustomerCustomizationActivity" android:exported="false" />
         <activity android:name=".ThemeTargetSelectionActivity" android:exported="false" />
         <activity android:name=".MainActivity" android:exported="false" />
