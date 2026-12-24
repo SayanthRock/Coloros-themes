@@ -66,3 +66,6 @@ from the Advanced tab. LSPosed module metadata and hook sources unchanged.
 4. Theme Store തുറക്കുന്നുണ്ടോ നോക്കൂ.
 5. Advanced → Export choices → Import ചെയ്ത് തിരിച്ചു വരുന്നുണ്ടോ നോക്കൂ.
 6. എന്തെങ്കിലും work ചെയ്തില്ലെങ്കിൽ diagnostics copy ചെയ്ത് അയക്കൂ.
+
+CI note: the first PR run failed in the `Set up Android SDK` step
+(android-actions/setup-android) before any code compiled; rerun required.
