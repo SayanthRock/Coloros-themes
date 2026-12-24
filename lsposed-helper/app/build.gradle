@@ -1,47 +1,20 @@
-plugins {
-    id 'com.android.application'
-}
-
+plugins { id 'com.android.application' }
 android {
     namespace 'com.sayanthrock.colorosthemes.lsposed'
     compileSdk 35
-
     defaultConfig {
         applicationId 'com.sayanthrock.colorosthemes.lsposed'
         minSdk 26
         targetSdk 35
-        versionCode 16
-        versionName '1.0.0'
+        versionCode 17
+        versionName '2.0.0'
     }
-
-    buildFeatures {
-        buildConfig true
-    }
-
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
-    }
-
-    lint {
-        abortOnError false
-        checkReleaseBuilds false
-    }
-
+    buildFeatures { buildConfig true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { abortOnError false; checkReleaseBuilds false }
     buildTypes {
-        debug {
-            applicationIdSuffix '.debug'
-            versionNameSuffix '-debug'
-        }
-        release {
-            minifyEnabled false
-            shrinkResources false
-        }
+        debug { applicationIdSuffix '.debug'; versionNameSuffix '-debug' }
+        release { minifyEnabled false; shrinkResources false }
     }
 }
-
-dependencies {
-    // Compile against the legacy Xposed API used by the LSPosed hook sources.
-    // The API is not packaged into the helper APK itself.
-    compileOnly 'de.robv.android.xposed:api:82'
-}
+dependencies { compileOnly 'de.robv.android.xposed:api:82' }

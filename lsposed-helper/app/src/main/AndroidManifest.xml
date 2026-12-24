@@ -1,17 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
-    <!-- Special access, granted by the user on the system screen; powers font size / time format / battery %. -->
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
-    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
-    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
-    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
-
     <queries>
         <package android:name="com.topjohnwu.magisk" />
         <package android:name="me.weishu.kernelsu" />
@@ -19,45 +10,14 @@
         <package android:name="org.lsposed.manager" />
         <package android:name="org.lsposed.manager.debug" />
         <package android:name="moe.shizuku.privileged.api" />
+        <package android:name="com.oplus.themestore" />
         <package android:name="com.android.systemui" />
         <package android:name="com.android.settings" />
-        <package android:name="com.android.launcher" />
-        <package android:name="com.oplus.themestore" />
-        <package android:name="com.oplus.uxdesign" />
-        <package android:name="com.oplus.battery" />
-        <package android:name="com.oplus.eyeprotect" />
-        <package android:name="com.oplus.notificationmanager" />
-        <package android:name="com.oplus.ota" />
-        <package android:name="com.android.wallpaper.livepicker" />
-        <intent>
-            <action android:name="android.intent.action.MAIN" />
-            <category android:name="android.intent.category.HOME" />
-        </intent>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.HOME" /></intent>
     </queries>
-
-    <application
-        android:allowBackup="false"
-        android:icon="@mipmap/ic_launcher"
-        android:label="@string/app_name"
-        android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.NoActionBar">
-
-        <meta-data android:name="xposedmodule" android:value="true" />
-        <meta-data android:name="xposeddescription" android:value="Rock Customizer: free, no-root-first customization for OPPO, OnePlus and realme — wallpaper, gradients, font size, battery %, time format, Theme Store, backup/restore, diagnostics, honest root/Shizuku/ADB paths" />
-        <meta-data android:name="xposedminversion" android:value="82" />
-
-        <!-- v1 customer launcher: every option real, brand-surface, or honestly labelled. -->
-        <activity android:name=".RockCustomizerActivity" android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
+    <application android:allowBackup="false" android:icon="@drawable/ic_launcher" android:label="@string/app_name" android:supportsRtl="true" android:theme="@android:style/Theme.Material.NoActionBar">
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
         </activity>
-        <!-- Existing screens preserved, reachable from Advanced tab. -->
-        <activity android:name=".RootdSystemCustomizerActivity" android:exported="false" />
-        <activity android:name=".CustomerCustomizationActivity" android:exported="false" />
-        <activity android:name=".ThemeTargetSelectionActivity" android:exported="false" />
-        <activity android:name=".MainActivity" android:exported="false" />
-        <activity android:name=".PermissionCenterActivity" android:exported="false" />
     </application>
 </manifest>
