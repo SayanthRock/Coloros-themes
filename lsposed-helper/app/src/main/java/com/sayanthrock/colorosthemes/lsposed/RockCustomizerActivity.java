@@ -48,6 +48,7 @@ import java.util.Locale;
  * (b) opens the real brand/Android surface that owns the setting, or
  * (c) is clearly labelled "Not supported" / "Needs root or ADB".
  * No fake toggles. Works without root; rooted phones get extra real paths.
+ * CI rerun: first run failed in setup-android before compiling.
  */
 public class RockCustomizerActivity extends Activity {
 
