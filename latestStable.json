@@ -3,11 +3,11 @@
   "project": "ColorOS Themes Rock",
   "packageId": "coloros_themes_rock",
   "channel": "stable",
-  "version": "v0.8.0",
-  "versionCode": 15,
-  "helperApkVersion": "0.8.0",
-  "helperApkVersionCode": 14,
-  "status": "rootd-system-customizer-ready",
+  "version": "v3.1.0",
+  "versionCode": 19,
+  "helperApkVersion": "3.1.0",
+  "helperApkVersionCode": 19,
+  "status": "rock-customizer-v3-1-ready",
   "releaseLevel": "Stable",
   "recommendedForCustomers": true,
   "requiresRoot": false,
@@ -16,7 +16,8 @@
   "supportedFamilies": [
     "OPPO ColorOS",
     "OnePlus OxygenOS / ColorOS based builds",
-    "realme UI"
+    "realme UI",
+    "Generic Android 8.0-17 fallback"
   ],
   "androidSupport": {
     "android15": "supported-target",
@@ -25,13 +26,14 @@
   },
   "featureLabelsRequired": true,
   "systemlessOnly": true,
-  "safetyMessage": "Rootd System Customizer is the launcher. Use package scans, public settings shortcuts, reports, safe-disable, and systemless profiles first. Advanced features must stay labelled until tested on the exact phone and ROM.",
-  "downloadUrl": "",
+  "safetyMessage": "Works on both non-rooted and rooted devices. Standard tools need no root; ADB/Shizuku (WRITE_SECURE_SETTINGS) unlocks animation scales, blur lag-fix, and status bar icon controls; Magisk/KernelSU/APatch root unlocks DPI, overlay exploration, SystemUI restart, and safe systemless module tools. Test OEM-specific keys per phone and ROM.",
+  "downloadUrl": "https://github.com/SayanthRock/Coloros-themes/releases/tag/v3.1.0",
   "changelog": [
-    "Added Rootd System Customizer as the launcher activity.",
-    "Added Rootd profiles for systemless mode, overlay staging, device matching, safe-disable, rollback, LSPosed scope check, report export, and blocked direct partition changes.",
-    "Added system target scan cards for Android Framework, System UI, Settings UI, Launcher, OPlus UX, Battery, Eye Comfort, Notification Manager, OTA, Live Wallpaper Picker, LSPosed, Magisk, KernelSU, and APatch.",
-    "Added copy/share Rootd system report actions.",
-    "Kept customer customization center and advanced dashboard available inside the app."
+    "Redesigned UI with 2026 glassmorphic cards, ambient accent glow, Wine Velvet accent (9 total), tactile press feedback, smooth tab transitions, and dual-mode Lock/Home preview.",
+    "Added Blurred & Frosted Wallpaper Studio (pure-Java multi-pass blur 0-100%, dark scrim, saturation, vignette, blur current wallpaper, and 1-tap Crisp Lock + Blurred Home).",
+    "Added 10 curated wallpaper palettes including Wine Velvet and Burgundy Rose.",
+    "Added live 6-logo App Icon Switcher (Prism Gold, Wine Velvet, Emerald Mint, Oxygen Blue, Midnight OLED, Minimal Mono) using activity-alias with no root.",
+    "Added no-root Custom Home-Screen Icon Studio using ShortcutManager (5 shapes, 4 styles, custom colors, monogram, custom label, Pin to Home Screen).",
+    "Retained full v3.0.0 suite: dual-path Standard / ADB-Shizuku / Root tweaks, 15 status bar icon toggles, live volume sliders, .theme inspector, systemless module ZIP builder, JSON backup/restore, diagnostics, package scanner, and English/Malayalam UI."
   ]
 }

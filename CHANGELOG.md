@@ -1,24 +1,23 @@
 # Changelog
 
-## Next Update
+## v3.1.0 (2026-12-29)
 
-### Improvements
+### Added & Improved
+- Redesigned UI (`UiKit`) with layered glassmorphic cards, ambient accent bloom, hairline borders, Wine Velvet accent (`#D94E73`, 9 accents total), tactile press feedback, smooth tab transitions, and dual-mode **Lock / Home** wallpaper preview.
+- Added **Blurred & Frosted Wallpaper Studio** (`BlurEngine` + `WallpaperStudio`): pure-Java 3-pass blur (`0–100%`), dark scrim (`0–75%`), color vibrance/saturation (`0–200%`), vignette, PNG gallery export, **Blur current wallpaper**, and 1-tap **Crisp Lock + Blurred Home**.
+- Added **Wine Velvet** and **Burgundy Rose** to curated wallpaper palettes (10 total).
+- Added live **6-Logo App Icon Switcher** (`Prism Gold`, `Wine Velvet`, `Emerald Mint`, `Oxygen Blue`, `Midnight OLED`, `Minimal Mono`) via `<activity-alias>` (no root required).
+- Added no-root **Custom Home-Screen Icon Studio** (`IconStudio` via `ShortcutManager`): pick any installed app, 5 shapes, 4 styles (`Framed`, `Glass`, `Tinted`, `Monogram`), custom colors, custom label, and Pin to Home Screen.
+- Expanded unit test suite to `10/10` passing (`BlurEngine`, `IconStudio.monogramText`, `BackupCodec` blur fields).
 
-- Updated customer support flow to use public GitHub Releases instead of temporary workflow artifacts.
-- Added clearer issue report fields for device, firmware, module version, screenshots, and affected theme area.
-- Added roadmap items for wallpapers, icons, lock screen assets, previews, and device compatibility testing.
-- Added safer wording around compatibility so customers understand that every firmware must be tested.
-- Added release trust improvements through SHA256 checksums, SBOM files, and build provenance.
+## v3.0.0 (2026-12-29)
 
-### Fix Focus
-
-- Theme not applying on some firmware versions
-- Missing or incomplete wallpaper assets
-- Missing or incomplete icon assets
-- Missing or incomplete lock screen assets
-- Device-specific compatibility confusion
-- Customer installation and rollback guidance
+### Added & Changed
+- Replaced old v1/v2 monolithic activity and removed unreachable legacy classes (`RockCustomizerActivity`, `CustomerCustomizationActivity`, `RootdSystemCustomizerActivity`, `PermissionCenterActivity`, `ThemeTargetSelectionActivity`, `FreeCoreFeatures`, `AppAppearanceManager`, `CustomizationManager`, `com.Rock.Customizer.MainHook`).
+- Added modular engines: `DeviceCompatibility`, `RootEngine`, `SystemTweaks`, `WallpaperStudio`, `ThemePackageInspector`, `ThemeModuleBuilder`, `BackupCodec`, `IconBlacklistHelper`, `SafetyGuard`, `ContrastUtils`.
+- Added three honest authorization tiers: Standard (no root), ADB/Shizuku (`WRITE_SECURE_SETTINGS`), and Root (Magisk/KernelSU/KernelSU Next/APatch).
+- Added Android 15/16/17 edge-to-edge `WindowInsets`, restored LSPosed metadata, added adaptive + monochrome launcher icon and vector tab icons, and added bilingual English / മലയാളം support.
+- Fixed `build-playstore-release.yml` and `publish-github-release.yml` to use the runner's preinstalled Android SDK instead of `android-actions/setup-android@v3`.
 
 ### Safety Rule
-
 New updates should improve measurable issues and compatibility. Do not claim every OPPO, OnePlus, or realme device is fixed until tested device-by-device.
