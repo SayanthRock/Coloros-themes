@@ -4,19 +4,24 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Subtle outer ring inside safe zone (66dp center) -->
     <path
-        android:fillColor="#26E2B884"
-        android:pathData="M18,18 L90,18 L90,90 L18,90 Z" />
+        android:fillColor="#1FE2B884"
+        android:pathData="M54,23 A31,31 0 1,1 53.99,23 Z" />
+    <!-- Top layered prism (Desert Sand gold) -->
     <path
         android:fillColor="#E2B884"
-        android:pathData="M34,28 L74,28 L82,40 L26,40 Z" />
+        android:pathData="M54,27 L77,41 L54,55 L31,41 Z" />
+    <!-- Right lower facet (Mint accent) -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M28,48 L80,48 L80,72 L72,80 L36,80 L28,72 Z" />
+        android:fillColor="#62E3A4"
+        android:pathData="M77,46 L77,67 L56,80 L56,59 Z" />
+    <!-- Left lower facet (Ivory surface) -->
     <path
-        android:fillColor="#C69355"
-        android:pathData="M36,50 L58,50 L66,58 L66,70 L50,70 L36,56 Z" />
+        android:fillColor="#F5F2EA"
+        android:pathData="M31,46 L52,59 L52,80 L31,67 Z" />
+    <!-- Crisp center sparkle dot -->
     <path
-        android:fillColor="#0F1624"
-        android:pathData="M58,50 L74,50 L70,62 L60,70 L48,70 L52,58 Z" />
+        android:fillColor="#0E1117"
+        android:pathData="M54,37 L58,41 L54,45 L50,41 Z" />
 </vector>
