@@ -3,6 +3,7 @@ package com.sayanthrock.colorosthemes.lsposed;
 import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.AlertDialog;
+import android.app.NotificationManager;
 import android.app.WallpaperManager;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
@@ -15,6 +16,8 @@ import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Insets;
 import android.graphics.Typeface;
+import android.hardware.camera2.CameraCharacteristics;
+import android.hardware.camera2.CameraManager;
 import android.media.AudioManager;
 import android.media.RingtoneManager;
 import android.net.Uri;
@@ -72,6 +75,8 @@ public class MainActivity extends Activity {
     private static final int REQ_PICK_SOUND = 3106;
     private static final int REQ_EXPORT_ADB = 3107;
     private static final int REQ_EXPORT_THEME = 3108;
+    private static final int REQ_PICK_ICON_IMAGE = 3109;
+    private static final int REQ_PICK_ABOUT_IMAGE = 3110;
 
     private static final String PREFS = "rock_customizer_v3";
     private static final String REPO_URL = "https://github.com/SayanthRock/Coloros-themes";
@@ -93,7 +98,7 @@ public class MainActivity extends Activity {
 
     private int currentTab = 0;
     private int themeSubTab = 0; // 0 = Store, 1 = Wallpaper & Blur, 2 = Builder & Style
-    private int powerSubTab = 0; // 0 = Root & Backup, 1 = Diagnostics & Help
+    private int powerSubTab = 0; // 0 = Root & Backup, 1 = Device, 2 = Diagnostics & Help
     private int insetTop = 0;
     private int insetBottom = 0;
 
@@ -132,6 +137,10 @@ public class MainActivity extends Activity {
     private int customIconBg = 0xFF5E172E; // Wine default showcase
     private int customIconFg = 0xFFF5D7BC;
     private ImageView iconPreviewView = null;
+    private Bitmap customIconPhoto = null;
+    private Bitmap aboutPhoto = null;
+    private int mixWallpaperIndex = 0;
+    private int mixIconIndex = 1;
 
     private SharedPreferences prefs() { return getSharedPreferences(PREFS, MODE_PRIVATE); }
     private boolean isMl() { return "ml".equals(prefs().getString("language", "en")); }
@@ -627,6 +636,41 @@ public class MainActivity extends Activity {
             }
         }
 
+        // Mix my own themes: wallpaper/UI from one, icons/logo from another.
+        // Own/saved/built-in packs only — paid Theme Store themes are never edited or bypassed.
+        ui.addSection(content, ui.tr("Mix my themes", "എന്റെ themes mix ചെയ്യുക"),
+                ui.tr("Wallpaper & UI from one theme, icons & logo from another — your own themes only",
+                        "ഒരു theme-ന്റെ wallpaper, മറ്റൊന്നിന്റെ icons — സ്വന്തം themes മാത്രം"));
+        LinearLayout mix = ui.card(true);
+        java.util.List<ThemePackCodec.ThemePack> mixPacks = mixablePacks();
+        ThemePackCodec.ThemePack mixWall = mixPacks.get(Math.floorMod(mixWallpaperIndex, mixPacks.size()));
+        ThemePackCodec.ThemePack mixIcon = mixPacks.get(Math.floorMod(mixIconIndex, mixPacks.size()));
+        mix.addView(ui.button(ui.tr("Wallpaper & UI: ", "Wallpaper & UI: ") + mixWall.name, false, v -> {
+            mixWallpaperIndex++;
+            render(true, false);
+        }));
+        mix.addView(ui.spacer(8));
+        mix.addView(ui.button(ui.tr("Icons & logo: ", "Icons & logo: ") + mixIcon.name, false, v -> {
+            mixIconIndex++;
+            render(true, false);
+        }));
+        mix.addView(ui.spacer(8));
+        LinearLayout mixActs = ui.row();
+        mixActs.addView(ui.pillBtn(ui.tr("Check mix", "പരിശോധിക്കുക"), false,
+                v -> showMixCheck(mixWall, mixIcon)), ui.weight(2));
+        mixActs.addView(ui.pillBtn(ui.tr("Apply mix", "Mix പ്രയോഗിക്കുക"), true,
+                v -> applyThemePack(mixedPack(mixWall, mixIcon))), ui.weight(2));
+        mixActs.addView(ui.pillBtn(ui.tr("Save mix", "Mix സേവ്"), false, v -> {
+            MyThemesStore.save(this, mixedPack(mixWall, mixIcon));
+            toast(ui.tr("Mixed theme saved in My themes", "Mixed theme സേവ് ചെയ്തു"));
+            render(true, false);
+        }), ui.weight(2));
+        mix.addView(mixActs);
+        mix.addView(ui.tv(ui.tr("Tap a name to change it. Official Theme Store themes stay in Theme Store; paid themes are not edited, copied or bypassed here.",
+                "പേര് തൊട്ടാൽ മാറും. Paid Theme Store themes ഇവിടെ edit/bypass ചെയ്യില്ല."),
+                ui.ts(11), ui.p.muted, false));
+        content.addView(mix, ui.cardLp());
+
         // Built-in Complete Theme Store (8 Flagship Packs)
         ui.addSection(content, ui.tr("Theme Store — All inside this app", "തീം സ്റ്റോർ — എല്ലാം ഈ ആപ്പിൽ"),
                 ui.tr("One tap applies Lock wallpaper, blurred Home wallpaper, UI colors, accent & matching app logo (no root needed)",
@@ -768,6 +812,43 @@ public class MainActivity extends Activity {
                     render(true, false);
                 })
                 .setNegativeButton(ui.tr("Cancel", "റദ്ദാക്കൂ"), null)
+                .show();
+    }
+
+    private java.util.List<ThemePackCodec.ThemePack> mixablePacks() {
+        java.util.List<ThemePackCodec.ThemePack> all = new java.util.ArrayList<>(MyThemesStore.list(this));
+        all.addAll(ThemeLibrary.allBuiltIn());
+        return all;
+    }
+
+    private ThemePackCodec.ThemePack mixedPack(ThemePackCodec.ThemePack wall,
+                                               ThemePackCodec.ThemePack icon) {
+        return new ThemePackCodec.ThemePack(
+                "mix-" + System.currentTimeMillis(),
+                "Mix: " + wall.name + " + " + icon.name,
+                "Rock Customer",
+                "Mixed in Rock Customizer: wallpaper/UI from " + wall.name
+                        + ", icons/logo from " + icon.name + ".",
+                wall.uiMode, wall.accentIndex, wall.gradientStart, wall.gradientEnd,
+                wall.gradientStyle, wall.blurPct, wall.dimPct, wall.satPct, wall.vignette,
+                icon.logoAlias, icon.iconShape, icon.iconStyle, icon.iconBg, icon.iconFg,
+                false);
+    }
+
+    private void showMixCheck(ThemePackCodec.ThemePack wall, ThemePackCodec.ThemePack icon) {
+        String msg = ui.tr("Wallpaper & UI: ", "Wallpaper & UI: ") + wall.name + "\n"
+                + ui.tr("Icons & logo: ", "Icons & logo: ") + icon.name + "\n"
+                + ui.tr("Icon style: ", "Icon style: ")
+                + IconStudio.SHAPE_NAMES[ContrastUtils.clampInt(icon.iconShape, 0, IconStudio.SHAPE_NAMES.length - 1)]
+                + " / " + IconStudio.STYLE_NAMES[ContrastUtils.clampInt(icon.iconStyle, 0, IconStudio.STYLE_NAMES.length - 1)] + "\n"
+                + ui.tr("Root needed: No\nPaid Theme Store content: not used",
+                        "Root വേണ്ട\nPaid Theme Store content ഉപയോഗിക്കുന്നില്ല");
+        new AlertDialog.Builder(this)
+                .setTitle(ui.tr("Mix check", "Mix പരിശോധന"))
+                .setMessage(msg)
+                .setPositiveButton(ui.tr("Apply mix", "Mix പ്രയോഗിക്കുക"),
+                        (d, w) -> applyThemePack(mixedPack(wall, icon)))
+                .setNegativeButton(ui.tr("Close", "അടയ്ക്കുക"), null)
                 .show();
     }
 
@@ -1352,15 +1433,25 @@ public class MainActivity extends Activity {
 
         studio.addView(ui.spacer(10));
         studio.addView(ui.tv(ui.tr("Icon style", "ശൈലി"), ui.ts(12), ui.p.muted, true));
-        LinearLayout stRow = ui.row();
-        for (int i = 0; i < IconStudio.STYLE_NAMES.length; i++) {
-            final int st = i;
-            stRow.addView(ui.pillBtn(IconStudio.STYLE_NAMES[i], customIconStyle == st, v -> {
-                customIconStyle = st;
-                render(true, false);
-            }), ui.weight(2));
+        for (int rowStart = 0; rowStart < IconStudio.STYLE_NAMES.length; rowStart += 4) {
+            LinearLayout stRow = ui.row();
+            for (int i = rowStart; i < Math.min(rowStart + 4, IconStudio.STYLE_NAMES.length); i++) {
+                final int st = i;
+                stRow.addView(ui.pillBtn(IconStudio.STYLE_NAMES[i], customIconStyle == st, v -> {
+                    customIconStyle = st;
+                    render(true, false);
+                }), ui.weight(2));
+            }
+            studio.addView(stRow);
         }
-        studio.addView(stRow);
+        studio.addView(ui.spacer(8));
+        studio.addView(ui.button(customIconPhoto == null
+                        ? ui.tr("Use a gallery image as icon", "Gallery image icon ആക്കുക")
+                        : ui.tr("Change gallery image", "Gallery image മാറ്റുക"),
+                false, v -> pickForResult(REQ_PICK_ICON_IMAGE, "image/*")));
+        studio.addView(ui.tv(ui.tr("Gallery Photo style uses your own image. No root. The original app icon stays; this adds your custom Home-screen icon.",
+                "നിങ്ങളുടെ image ഉപയോഗിച്ച് Home-screen icon ഉണ്ടാക്കാം. Root വേണ്ട."),
+                ui.ts(11), ui.p.muted, false));
 
         studio.addView(ui.spacer(10));
         studio.addView(ui.tv(ui.tr("Background color", "പശ്ചാത്തല നിറം"), ui.ts(12), ui.p.muted, true));
@@ -1383,8 +1474,15 @@ public class MainActivity extends Activity {
                 openAppPickerDialog();
                 return;
             }
-            Bitmap bmp = IconStudio.renderCustomIcon(256, selectedApp.icon, customIconLabel,
-                    customIconShape, customIconStyle, customIconBg, customIconFg);
+            if (customIconStyle == 7 && customIconPhoto == null) {
+                toast(ui.tr("Choose a gallery image first", "ആദ്യം gallery image തിരഞ്ഞെടുക്കൂ"));
+                pickForResult(REQ_PICK_ICON_IMAGE, "image/*");
+                return;
+            }
+            Bitmap bmp = customIconStyle == 7
+                    ? IconStudio.renderPhotoIcon(256, customIconPhoto, customIconShape)
+                    : IconStudio.renderCustomIcon(256, selectedApp.icon, customIconLabel,
+                            customIconShape, customIconStyle, customIconBg, customIconFg);
             boolean sent = IconStudio.pinShortcut(this, selectedApp, customIconLabel, bmp);
             bmp.recycle();
             toast(sent
@@ -1441,10 +1539,12 @@ public class MainActivity extends Activity {
 
     private void updateIconPreview() {
         if (iconPreviewView == null) return;
-        Bitmap bmp = IconStudio.renderCustomIcon(220,
-                selectedApp == null ? null : selectedApp.icon,
-                customIconLabel, customIconShape, customIconStyle,
-                customIconBg, customIconFg);
+        Bitmap bmp = customIconStyle == 7
+                ? IconStudio.renderPhotoIcon(220, customIconPhoto, customIconShape)
+                : IconStudio.renderCustomIcon(220,
+                        selectedApp == null ? null : selectedApp.icon,
+                        customIconLabel, customIconShape, customIconStyle,
+                        customIconBg, customIconFg);
         iconPreviewView.setImageBitmap(bmp);
     }
 
@@ -1816,17 +1916,22 @@ public class MainActivity extends Activity {
 
     private void pagePowerHub() {
         LinearLayout subTabs = ui.row();
-        subTabs.addView(ui.pillBtn(ui.tr("Root, ADB & Backup", "Root, ADB & ബാക്കപ്പ്"), powerSubTab == 0, v -> {
+        subTabs.addView(ui.pillBtn(ui.tr("Root & Backup", "Root & ബാക്കപ്പ്"), powerSubTab == 0, v -> {
             powerSubTab = 0;
             render(false, true);
         }), ui.weight(2));
-        subTabs.addView(ui.pillBtn(ui.tr("Diagnostics & Help", "ഡയഗ്നോസ്റ്റിക്സ് & സഹായം"), powerSubTab == 1, v -> {
+        subTabs.addView(ui.pillBtn(ui.tr("Device", "ഡിവൈസ്"), powerSubTab == 1, v -> {
             powerSubTab = 1;
+            render(false, true);
+        }), ui.weight(2));
+        subTabs.addView(ui.pillBtn(ui.tr("Help", "സഹായം"), powerSubTab == 2, v -> {
+            powerSubTab = 2;
             render(false, true);
         }), ui.weight(2));
         content.addView(subTabs, ui.cardLp());
 
         if (powerSubTab == 0) pagePower();
+        else if (powerSubTab == 1) pageDevice();
         else pageHelp();
     }
 
@@ -1957,6 +2062,293 @@ public class MainActivity extends Activity {
                 ui.tr("Resets accent, mode, blur & language only.", "നിറവും തീമും മാത്രമേ റീസെറ്റ് ആകൂ."),
                 () -> { prefs().edit().clear().apply(); render(true, false); })), ui.weight(2));
         content.addView(bkRow, ui.cardLp());
+    }
+
+    // =========================================================================
+    // POWER → DEVICE CENTER (OPPO / realme / OnePlus — every device surface)
+    // =========================================================================
+
+    private void pageDevice() {
+        ui.addSection(content, ui.tr("This device", "ഈ ഫോൺ"),
+                ui.tr("Real values — unknown stays unknown", "യഥാർത്ഥ വിവരങ്ങൾ"));
+        ui.addInfoCard(content, DeviceCompatibility.marketName() + " • " + DeviceCompatibility.skinLabel(),
+                DeviceCompatibility.fullDeviceReport(this), ui.tr("Live", "ലൈവ്"), ui.p.accent);
+        LinearLayout repRow = ui.row();
+        repRow.addView(ui.button(ui.tr("Copy device report", "റിപ്പോർട്ട് കോപ്പി"), true,
+                v -> copyText("Device report", DeviceCompatibility.fullDeviceReport(this))), ui.weight(2));
+        repRow.addView(ui.button(ui.tr("Share", "ഷെയർ"), false,
+                v -> shareText("Device report", DeviceCompatibility.fullDeviceReport(this))), ui.weight(2));
+        content.addView(repRow, ui.cardLp());
+
+        ui.addSection(content, ui.tr("Brand apps", "ബ്രാൻഡ് ആപ്പുകൾ"),
+                ui.tr("Opens the real app if this phone has it", "ഉള്ള ആപ്പ് തുറക്കും"));
+        for (int i = 0; i < DeviceCenter.BRAND_APPS.length; i += 2) {
+            final String[] a = DeviceCenter.BRAND_APPS[i];
+            final String[] b = i + 1 < DeviceCenter.BRAND_APPS.length ? DeviceCenter.BRAND_APPS[i + 1] : null;
+            ui.addTileRow(content, a[0], brandAppSub(a), v -> openBrandApp(a),
+                    b == null ? "" : b[0], b == null ? "" : brandAppSub(b),
+                    b == null ? null : v -> openBrandApp(b));
+        }
+
+        ui.addSection(content, ui.tr("All settings pages", "എല്ലാ സെറ്റിംഗ്സും"),
+                ui.tr("Real Android / ColorOS pages — nothing faked", "യഥാർത്ഥ പേജുകൾ"));
+        settingsTiles(new String[][]{
+                {"About phone", Settings.ACTION_DEVICE_INFO_SETTINGS},
+                {"Software update", "android.settings.SYSTEM_UPDATE_SETTINGS"},
+                {"Apps", Settings.ACTION_APPLICATION_SETTINGS},
+                {"Default apps", Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS},
+                {"Notifications", Settings.ACTION_APP_NOTIFICATION_SETTINGS},
+                {"Sound", Settings.ACTION_SOUND_SETTINGS},
+                {"Display", Settings.ACTION_DISPLAY_SETTINGS},
+                {"Battery", Settings.ACTION_BATTERY_SAVER_SETTINGS},
+                {"Storage", Settings.ACTION_INTERNAL_STORAGE_SETTINGS},
+                {"Wi-Fi", Settings.ACTION_WIFI_SETTINGS},
+                {"Bluetooth", Settings.ACTION_BLUETOOTH_SETTINGS},
+                {"Mobile network", Settings.ACTION_DATA_ROAMING_SETTINGS},
+                {"VPN", Settings.ACTION_VPN_SETTINGS},
+                {"Location", Settings.ACTION_LOCATION_SOURCE_SETTINGS},
+                {"Security", Settings.ACTION_SECURITY_SETTINGS},
+                {"Fingerprint / Face", Settings.ACTION_BIOMETRIC_ENROLL},
+                {"Privacy", Settings.ACTION_PRIVACY_SETTINGS},
+                {"Accessibility", Settings.ACTION_ACCESSIBILITY_SETTINGS},
+                {"Language & input", Settings.ACTION_INPUT_METHOD_SETTINGS},
+                {"Date & time", Settings.ACTION_DATE_SETTINGS},
+                {"Developer options", Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS},
+                {"Backup", "android.settings.BACKUP_AND_RESET_SETTINGS"},
+                {"Emergency", "android.settings.EMERGENCY_SETTINGS"},
+                {"All settings", Settings.ACTION_SETTINGS},
+        });
+
+        ui.addSection(content, ui.tr("Quick controls", "വേഗ നിയന്ത്രണം"),
+                ui.tr("No root", "Root വേണ്ട"));
+        LinearLayout torchRow = ui.row();
+        torchRow.addView(ui.pillBtn(ui.tr("Torch ON", "ടോർച്ച് ഓൺ"), false, v -> setTorch(true)), ui.weight(2));
+        torchRow.addView(ui.pillBtn(ui.tr("Torch OFF", "ടോർച്ച് ഓഫ്"), false, v -> setTorch(false)), ui.weight(2));
+        content.addView(torchRow, ui.cardLp());
+        LinearLayout ringRow = ui.row();
+        ringRow.addView(ui.pillBtn(ui.tr("Ring", "റിംഗ്"), false, v -> setRinger(AudioManager.RINGER_MODE_NORMAL)), ui.weight(2));
+        ringRow.addView(ui.pillBtn(ui.tr("Vibrate", "വൈബ്രേറ്റ്"), false, v -> setRinger(AudioManager.RINGER_MODE_VIBRATE)), ui.weight(2));
+        ringRow.addView(ui.pillBtn(ui.tr("Silent", "സൈലന്റ്"), false, v -> setRinger(AudioManager.RINGER_MODE_SILENT)), ui.weight(2));
+        content.addView(ringRow, ui.cardLp());
+
+        ui.addSection(content, ui.tr("Root and non-root", "Root ഉള്ളതും ഇല്ലാത്തതും"),
+                ui.tr("Both supported — limits said plainly", "രണ്ടും സപ്പോർട്ട് — പരിധി വ്യക്തമായി"));
+        ui.addInfoCard(content, ui.tr("Without root", "Root ഇല്ലാതെ"),
+                ui.tr("Themes, wallpapers, gallery-image Home icons, app logo, brand apps, settings pages, torch, ringer and theme mixing work. System About-phone picture, status/navigation/Settings icons and system font belong to brand SystemUI/Settings and cannot be replaced by a normal app.",
+                        "Themes, wallpaper, gallery icon, app logo, brand apps, settings, torch, theme mix — root ഇല്ലാതെ പ്രവർത്തിക്കും. About phone picture, status/nav/settings icons system-ന്റേതാണ്; സാധാരണ ആപ്പിന് മാറ്റാനാവില്ല."),
+                ui.tr("No root", "Root വേണ്ട"), ui.p.ok);
+        ui.addInfoCard(content, ui.tr("With root / ADB", "Root / ADB ഉണ്ടെങ്കിൽ"),
+                ui.tr("Status-bar icon visibility, DPI, overlay enable/disable, app enable/disable and reboot tools work with real output. Replacing system icon artwork or the About-phone picture still needs a tested systemless overlay/LSPosed module for your exact ROM — this app does not write /system and does not fake it.",
+                        "Status icons, DPI, overlay, app on/off, reboot — root/ADB വഴി യഥാർത്ഥത്തിൽ പ്രവർത്തിക്കും. System icon artwork / About picture മാറ്റാൻ നിങ്ങളുടെ ROM-ന് tested overlay module വേണം; /system-ൽ എഴുതില്ല, fake ചെയ്യില്ല."),
+                "Root/ADB", ui.p.warn);
+
+        ui.addSection(content, ui.tr("About-phone image", "About phone image"),
+                ui.tr("Pick your image, check root, open the real page", "Image തിരഞ്ഞെടുക്കൂ, root പരിശോധിക്കൂ"));
+        LinearLayout aboutCard = ui.card(true);
+        if (aboutPhoto != null) {
+            ImageView aboutIv = new ImageView(this);
+            aboutIv.setImageBitmap(aboutPhoto);
+            aboutIv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            aboutIv.setClipToOutline(true);
+            aboutIv.setBackground(ui.rounded(ui.p.cardSoft, 18, ui.p.border));
+            aboutCard.addView(aboutIv, new LinearLayout.LayoutParams(-1, ui.dp(150)));
+            aboutCard.addView(ui.spacer(10));
+        }
+        aboutCard.addView(ui.button(aboutPhoto == null
+                        ? ui.tr("Choose gallery image", "Gallery image തിരഞ്ഞെടുക്കൂ")
+                        : ui.tr("Change gallery image", "Gallery image മാറ്റുക"),
+                false, v -> pickForResult(REQ_PICK_ABOUT_IMAGE, "image/*")));
+        aboutCard.addView(ui.spacer(8));
+        LinearLayout aboutRow = ui.row();
+        aboutRow.addView(ui.pillBtn(ui.tr("Check root", "Root പരിശോധിക്കുക"), false,
+                v -> runRootOrCopy("id; getprop ro.build.version.oplusrom; getprop ro.product.model", "Root check")), ui.weight(2));
+        aboutRow.addView(ui.pillBtn(ui.tr("Open About phone", "About phone തുറക്കുക"), false,
+                v -> openSettingsPage(Settings.ACTION_DEVICE_INFO_SETTINGS)), ui.weight(2));
+        aboutCard.addView(aboutRow);
+        if (aboutPhoto != null) {
+            aboutCard.addView(ui.spacer(8));
+            aboutCard.addView(ui.button(ui.tr("Use this image as Home wallpaper", "ഈ image Home wallpaper ആക്കുക"),
+                    true, v -> new Thread(() -> {
+                        try {
+                            WallpaperStudio.applyWallpaper(this, aboutPhoto, WallpaperManager.FLAG_SYSTEM);
+                            runOnUiThread(() -> toast(ui.tr("Home wallpaper set", "Home wallpaper സെറ്റ് ചെയ്തു")));
+                        } catch (Exception e) {
+                            runOnUiThread(() -> toast(ui.tr("Wallpaper failed: ", "Wallpaper ആയില്ല: ") + e.getMessage()));
+                        }
+                    }).start()));
+        }
+        aboutCard.addView(ui.tv(ui.tr("Honest: no-root cannot change the system About-phone picture. Root alone is not enough either — it needs a tested overlay module for your exact ROM. Your chosen image is previewed here and can be used as wallpaper today; nothing is faked as applied.",
+                "സത്യം: root ഇല്ലാതെ About phone picture മാറ്റാനാവില്ല. Root മാത്രം പോരാ — ROM-ന് tested overlay module വേണം. Image ഇവിടെ preview ചെയ്യാം, wallpaper ആക്കാം."),
+                ui.ts(11), ui.p.muted, false));
+        content.addView(aboutCard, ui.cardLp());
+
+        ui.addSection(content, ui.tr("Status / navigation / Settings icons", "Status / navigation / Settings icons"),
+                ui.tr("Real routes, root tier said plainly", "യഥാർത്ഥ വഴികൾ"));
+        ui.addTileRow(content,
+                ui.tr("Status-bar icons", "Status-bar icons"), ui.tr("Show/hide — ADB/root", "കാണിക്കുക/മറയ്ക്കുക — ADB/root"),
+                v -> { expandIcons = true; switchTab(3); },
+                ui.tr("Gallery icon", "Gallery icon"), ui.tr("Your image, no root", "നിങ്ങളുടെ image, root വേണ്ട"),
+                v -> { customIconStyle = 7; switchTab(2); });
+        ui.addTileRow(content,
+                ui.tr("Navigation & gestures", "Navigation & gestures"), ui.tr("Brand Personalizations", "Brand Personalizations"),
+                v -> DeviceCompatibility.openPersonalizations(this),
+                ui.tr("Settings icons", "Settings icons"), ui.tr("Theme Store / Personalizations", "Theme Store / Personalizations"),
+                v -> DeviceCompatibility.openThemeStore(this));
+        ui.addTileRow(content,
+                ui.tr("Overlay explorer", "Overlay explorer"), ui.tr("Root — list/enable overlays", "Root — overlays"),
+                v -> openOverlayExplorer(),
+                ui.tr("Icon styles", "Icon styles"), ui.tr("8 own designs, no copy", "8 സ്വന്തം designs"),
+                v -> switchTab(2));
+        ui.addInfoCard(content, ui.tr("Custom system icon artwork", "System icon artwork"),
+                ui.tr("A gallery image can become your Home-screen icon today (no root). Replacing the actual status-bar, navigation-bar or Settings icon artwork needs a tested root overlay/LSPosed module for your exact ROM; visibility and brand styles are the real routes above.",
+                        "Gallery image Home-screen icon ആക്കാം (root വേണ്ട). യഥാർത്ഥ status/nav/settings icon artwork മാറ്റാൻ ROM-ന് tested root overlay module വേണം."),
+                ui.tr("Honest", "സത്യം"), ui.p.warn);
+
+        ui.addSection(content, ui.tr("Root / ADB device tools", "Root / ADB ടൂളുകൾ"),
+                ui.tr("Real output shown; ADB copy if no root", "യഥാർത്ഥ output കാണിക്കും"));
+        ui.addTileRow(content,
+                "getprop (skin)", "oplus / realme / oxygen", v -> runRootOrCopy(
+                        "getprop ro.build.version.oplusrom; getprop ro.build.version.realmeui; getprop ro.oxygen.version; getprop ro.build.fingerprint",
+                        "Skin props"),
+                ui.tr("Battery dump", "ബാറ്ററി വിവരം"), "dumpsys battery",
+                v -> runRootOrCopy("dumpsys battery", "Battery"));
+        ui.addTileRow(content,
+                ui.tr("Display size", "ഡിസ്‌പ്ലേ വലിപ്പം"), "wm size / density",
+                v -> runRootOrCopy("wm size; wm density", "Display"),
+                "SELinux", "getenforce (read only)",
+                v -> runRootOrCopy("getenforce", "SELinux"));
+
+        LinearLayout pkgCard = ui.card(false);
+        pkgCard.addView(ui.tv(ui.tr("Overlay / app package", "പാക്കേജ് പേര്"), ui.ts(14), ui.p.text, true));
+        EditText pkgInput = new EditText(this);
+        pkgInput.setHint("com.example.overlay");
+        pkgInput.setTextColor(ui.p.text);
+        pkgInput.setHintTextColor(ui.p.muted);
+        pkgInput.setTypeface(Typeface.MONOSPACE);
+        pkgInput.setBackground(ui.rounded(ui.p.cardSoft, 14, ui.p.border));
+        pkgInput.setPadding(ui.dp(12), ui.dp(12), ui.dp(12), ui.dp(12));
+        LinearLayout.LayoutParams pkgLp = ui.wrap();
+        pkgLp.setMargins(0, ui.dp(10), 0, 0);
+        pkgCard.addView(pkgInput, pkgLp);
+        LinearLayout ovRow = ui.row();
+        ovRow.setPadding(0, ui.dp(10), 0, 0);
+        ovRow.addView(ui.pillBtn(ui.tr("Overlay ON", "ഓവർലേ ഓൺ"), false,
+                v -> runPackageCmd(DeviceCenter.overlayCommand(pkgInput.getText().toString(), true), "Overlay enable")), ui.weight(2));
+        ovRow.addView(ui.pillBtn(ui.tr("Overlay OFF", "ഓവർലേ ഓഫ്"), false,
+                v -> runPackageCmd(DeviceCenter.overlayCommand(pkgInput.getText().toString(), false), "Overlay disable")), ui.weight(2));
+        pkgCard.addView(ovRow);
+        LinearLayout appRow = ui.row();
+        appRow.setPadding(0, ui.dp(6), 0, 0);
+        appRow.addView(ui.pillBtn(ui.tr("Enable app", "ആപ്പ് ഓൺ"), false,
+                v -> runPackageCmd(DeviceCenter.appStateCommand(pkgInput.getText().toString(), true), "Enable app")), ui.weight(2));
+        appRow.addView(ui.pillBtn(ui.tr("Disable app", "ആപ്പ് ഓഫ്"), false, v -> {
+            String cmd = DeviceCenter.appStateCommand(pkgInput.getText().toString(), false);
+            if (cmd.isEmpty()) { toast(ui.tr("Enter a valid package name", "ശരിയായ പാക്കേജ് പേര് നൽകൂ")); return; }
+            confirm(ui.tr("Disable this app?", "ആപ്പ് ഓഫ് ചെയ്യണോ?"),
+                    ui.tr("System apps can break the phone. Enable brings it back.",
+                            "System app ഓഫ് ചെയ്താൽ ഫോൺ പ്രശ്നമാകാം. Enable ചെയ്താൽ തിരിച്ചു വരും."),
+                    () -> runRootOrCopy(cmd, "Disable app"));
+        }), ui.weight(2));
+        pkgCard.addView(appRow);
+        content.addView(pkgCard, ui.cardLp());
+
+        LinearLayout bootRow = ui.row();
+        bootRow.addView(ui.pillBtn(ui.tr("Reboot", "റീബൂട്ട്"), false, v -> confirm(
+                ui.tr("Reboot now?", "ഇപ്പോൾ റീബൂട്ട്?"), "", () -> runRootOrCopy("reboot", "Reboot"))), ui.weight(2));
+        bootRow.addView(ui.pillBtn("Recovery", false, v -> confirm(
+                ui.tr("Reboot to recovery?", "Recovery-യിലേക്ക്?"),
+                ui.tr("Root only. Phone restarts into recovery.", "Root വേണം."),
+                () -> runRootOrCopy("reboot recovery", "Recovery"))), ui.weight(2));
+        bootRow.addView(ui.pillBtn("Bootloader", false, v -> confirm(
+                ui.tr("Reboot to bootloader?", "Bootloader-ലേക്ക്?"),
+                ui.tr("Root only. This does not unlock anything.", "Root വേണം. Unlock ആകില്ല."),
+                () -> runRootOrCopy("reboot bootloader", "Bootloader"))), ui.weight(2));
+        content.addView(bootRow, ui.cardLp());
+
+        ui.addInfoCard(content, ui.tr("Honest limits", "സത്യസന്ധമായ പരിധി"),
+                ui.tr("IMEI/serial reading, OTA install, bootloader unlock, carrier unlock, system font and SystemUI restyle cannot be done by this app — they need brand/privileged surfaces or a tested root overlay module. Buttons above open the real page or say the tier needed; nothing is faked.",
+                        "IMEI, OTA install, bootloader unlock, system font, SystemUI മാറ്റം — ഇവ ഈ ആപ്പിന് ചെയ്യാനാവില്ല. മുകളിലെ ബട്ടണുകൾ യഥാർത്ഥ പേജ് തുറക്കും അല്ലെങ്കിൽ വേണ്ട tier പറയും."),
+                ui.tr("Honest", "സത്യം"), ui.p.warn);
+    }
+
+    private String brandAppSub(String[] group) {
+        return DeviceCompatibility.brandAppInstalled(this, group)
+                ? ui.tr("Installed — tap to open", "ഉണ്ട് — തുറക്കാൻ അമർത്തൂ")
+                : ui.tr("Not on this phone", "ഈ ഫോണിൽ ഇല്ല");
+    }
+
+    private void openBrandApp(String[] group) {
+        if (!DeviceCompatibility.openBrandApp(this, group))
+            toast(group[0] + ui.tr(" not found on this phone", " ഈ ഫോണിൽ കണ്ടില്ല"));
+    }
+
+    private void settingsTiles(String[][] pages) {
+        for (int i = 0; i < pages.length; i += 2) {
+            final String[] a = pages[i];
+            final String[] b = i + 1 < pages.length ? pages[i + 1] : null;
+            ui.addTileRow(content, a[0], ui.tr("Open real page", "യഥാർത്ഥ പേജ്"),
+                    v -> openSettingsPage(a[1]),
+                    b == null ? "" : b[0], b == null ? "" : ui.tr("Open real page", "യഥാർത്ഥ പേജ്"),
+                    b == null ? null : v -> openSettingsPage(b[1]));
+        }
+    }
+
+    private void openSettingsPage(String action) {
+        Intent intent = new Intent(action);
+        if (Settings.ACTION_APP_NOTIFICATION_SETTINGS.equals(action))
+            intent.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+        if (!DeviceCompatibility.openFirstAvailable(this, intent, new Intent(Settings.ACTION_SETTINGS)))
+            toast(ui.tr("Settings page not available", "പേജ് കണ്ടില്ല"));
+    }
+
+    private void setTorch(boolean on) {
+        try {
+            CameraManager cm = (CameraManager) getSystemService(Context.CAMERA_SERVICE);
+            if (cm == null) { toast(ui.tr("No camera service", "ക്യാമറ ഇല്ല")); return; }
+            for (String id : cm.getCameraIdList()) {
+                Boolean flash = cm.getCameraCharacteristics(id)
+                        .get(CameraCharacteristics.FLASH_INFO_AVAILABLE);
+                if (flash != null && flash) {
+                    cm.setTorchMode(id, on);
+                    toast(on ? ui.tr("Torch ON", "ടോർച്ച് ഓൺ") : ui.tr("Torch OFF", "ടോർച്ച് ഓഫ്"));
+                    return;
+                }
+            }
+            toast(ui.tr("No flashlight on this phone", "ടോർച്ച് ഇല്ല"));
+        } catch (Exception e) {
+            toast(ui.tr("Torch failed: ", "ടോർച്ച് പറ്റിയില്ല: ") + e.getMessage());
+        }
+    }
+
+    private void setRinger(int mode) {
+        try {
+            if (mode == AudioManager.RINGER_MODE_SILENT) {
+                NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm != null && !nm.isNotificationPolicyAccessGranted()) {
+                    toast(ui.tr("Allow Do Not Disturb access for Silent", "Silent-ന് DND അനുമതി നൽകൂ"));
+                    DeviceCompatibility.openFirstAvailable(this,
+                            new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS),
+                            new Intent(Settings.ACTION_SOUND_SETTINGS));
+                    return;
+                }
+            }
+            AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            if (am == null) return;
+            am.setRingerMode(mode);
+            toast(mode == AudioManager.RINGER_MODE_SILENT ? ui.tr("Silent", "സൈലന്റ്")
+                    : mode == AudioManager.RINGER_MODE_VIBRATE ? ui.tr("Vibrate", "വൈബ്രേറ്റ്")
+                    : ui.tr("Ring", "റിംഗ്"));
+        } catch (Exception e) {
+            toast(ui.tr("Ringer change blocked by system", "സിസ്റ്റം തടഞ്ഞു"));
+        }
+    }
+
+    private void runPackageCmd(String cmd, String title) {
+        if (cmd == null || cmd.isEmpty()) {
+            toast(ui.tr("Enter a valid package name", "ശരിയായ പാക്കേജ് പേര് നൽകൂ"));
+            return;
+        }
+        runRootOrCopy(cmd, title);
     }
 
     private void pageHelp() {
@@ -2163,6 +2555,33 @@ public class MainActivity extends Activity {
             prefs().edit().putString("photo_uri", uri.toString()).putString("preview_mode", "photo").apply();
             toast(ui.tr("Photo loaded — adjust Blur/Dim and apply!", "ഫോട്ടോ ലോഡ് ചെയ്തു!"));
             render(true, false);
+        } else if (requestCode == REQ_PICK_ICON_IMAGE) {
+            new Thread(() -> {
+                try {
+                    Bitmap bmp = WallpaperStudio.decodeSafePhoto(this, uri, 512, 512);
+                    runOnUiThread(() -> {
+                        customIconPhoto = bmp;
+                        customIconStyle = 7;
+                        toast(ui.tr("Gallery image set as icon style", "Gallery image icon ആയി"));
+                        render(true, false);
+                    });
+                } catch (Exception e) {
+                    runOnUiThread(() -> toast(ui.tr("Could not read that image", "Image വായിക്കാൻ കഴിഞ്ഞില്ല")));
+                }
+            }).start();
+        } else if (requestCode == REQ_PICK_ABOUT_IMAGE) {
+            new Thread(() -> {
+                try {
+                    Bitmap bmp = WallpaperStudio.decodeSafePhoto(this, uri, 720, 720);
+                    runOnUiThread(() -> {
+                        aboutPhoto = bmp;
+                        toast(ui.tr("About-phone image preview ready", "About phone image preview തയ്യാറായി"));
+                        render(true, false);
+                    });
+                } catch (Exception e) {
+                    runOnUiThread(() -> toast(ui.tr("Could not read that image", "Image വായിക്കാൻ കഴിഞ്ഞില്ല")));
+                }
+            }).start();
         } else if (requestCode == REQ_INSPECT_THEME) {
             toast(ui.tr("Reading .theme package…", ".theme പാക്കേജ് വായിക്കുന്നു…"));
             new Thread(() -> {

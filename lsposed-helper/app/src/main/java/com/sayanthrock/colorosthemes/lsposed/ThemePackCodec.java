@@ -32,7 +32,7 @@ public final class ThemePackCodec {
         public boolean vignette;
         public String logoAlias;      // MainActivityDefault, MainActivityWine, ...
         public int iconShape;         // 0..4
-        public int iconStyle;         // 0..3
+        public int iconStyle;         // 0..7
         public int iconBg;
         public int iconFg;
         public boolean builtIn;
@@ -79,7 +79,7 @@ public final class ThemePackCodec {
             this.vignette = vignette;
             this.logoAlias = logoAlias == null || logoAlias.isEmpty() ? "MainActivityDefault" : logoAlias;
             this.iconShape = ContrastUtils.clampInt(iconShape, 0, 4);
-            this.iconStyle = ContrastUtils.clampInt(iconStyle, 0, 3);
+            this.iconStyle = ContrastUtils.clampInt(iconStyle, 0, 7);
             this.iconBg = iconBg | 0xFF000000;
             this.iconFg = iconFg | 0xFF000000;
             this.builtIn = builtIn;
@@ -107,7 +107,7 @@ public final class ThemePackCodec {
             o.put("vignette", t.vignette);
             o.put("logo_alias", t.logoAlias == null ? "MainActivityDefault" : t.logoAlias);
             o.put("icon_shape", ContrastUtils.clampInt(t.iconShape, 0, 4));
-            o.put("icon_style", ContrastUtils.clampInt(t.iconStyle, 0, 3));
+            o.put("icon_style", ContrastUtils.clampInt(t.iconStyle, 0, 7));
             o.put("icon_bg", t.iconBg | 0xFF000000);
             o.put("icon_fg", t.iconFg | 0xFF000000);
         } catch (JSONException ignored) { }
@@ -153,9 +153,9 @@ public final class ThemePackCodec {
                 + "    <Description>" + xmlEscape(t.description) + "</Description>\n"
                 + "    <UUID>" + uuid + "</UUID>\n"
                 + "    <PackageName>" + pkg + "</PackageName>\n"
-                + "    <VersionName>3.2.0</VersionName>\n"
+                + "    <VersionName>3.3.0</VersionName>\n"
                 + "    <VersionCode>20</VersionCode>\n"
-                + "    <EditorVersion>Rock-Customizer-3.2.0</EditorVersion>\n"
+                + "    <EditorVersion>Rock-Customizer-3.3.0</EditorVersion>\n"
                 + "    <LastModifyTime>" + date + "</LastModifyTime>\n"
                 + "    <packageInfo>\n"
                 + "        <package name=\"wallpaper\" version=\"1\" />\n"

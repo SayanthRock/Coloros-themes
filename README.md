@@ -1,8 +1,11 @@
-# Rock ColorOS Customizer v3.2.0
+# Rock ColorOS Customizer v3.3.0
 
 Standalone customization app for **OPPO (ColorOS), realme (realme UI), OnePlus (OxygenOS)**, and every Android 8.0–17 device. Free, no ads, zero fake toggles.
 
-## New in v3.2.0
+## New in v3.3.0
+- **Device Center** (Power → `Device`): full honest device report (skin props, kernel, baseband, ABIs, uptime — unknown stays unknown), 15 OPPO/realme/OnePlus brand-app tiles with Installed / Not-on-this-phone state, 24 real settings pages (About, Software update, Fingerprint/Face, VPN, Emergency…), torch + Ring/Vibrate/Silent (DND-aware), and root/ADB device tools (skin getprop, battery/display dumps, SELinux read, validated overlay enable/disable, app enable/disable with system-app warning, reboot/recovery/bootloader with confirm). Audit: `docs/DEVICE_CENTER_AUDIT.md`.
+
+## Included from v3.2.0
 - **In-App Theme Center** (`Store` | `Wallpaper` | `Builder`): build, browse, save, apply, import, export, and share complete customer themes right inside the app.
 - **8 Built-In 1-Tap Theme Packs** (`ThemeLibrary`): `Wine Velvet`, `Desert Sand Rock`, `Midnight OLED`, `Emerald Horizon`, `Oxygen Frost`, `Solar Ember`, `Paper Minimal`, and `Cosmic Violet` — each applies UI mode, accent, crisp Lock + blurred Home wallpapers, matching app logo, and icon studio colors in one tap.
 - **My Themes & Theme Builder** (`MyThemesStore` + `ThemePackCodec`): save up to 30 custom or imported themes locally, export real `OplusSmartPhoneThemeInfo` `.theme` archives (`themeInfo.xml`, `rock_theme.json`, `colors.xml`, `wallpaper`, `lock_wallpaper`, `picture/preview.png`), and share directly via `ThemeShareProvider`.
@@ -29,6 +32,6 @@ cd lsposed-helper
 gradle :app:testDebugUnitTest :app:assembleDebug
 ```
 
-`12/12` JUnit 4 unit tests passing (`ThemePackCodec`, `ThemeLibrary`, `BlurEngine`, `IconStudio`, `BackupCodec`, `ThemeModuleBuilder`, `SafetyGuard`, `IconBlacklistHelper`, `ThemeTargetRegistry`, `ContrastUtils`).
+`13/13` JUnit 4 unit tests passing (`ThemePackCodec`, `ThemeLibrary`, `BlurEngine`, `IconStudio`, `BackupCodec`, `ThemeModuleBuilder`, `SafetyGuard`, `IconBlacklistHelper`, `ThemeTargetRegistry`, `ContrastUtils`, `DeviceCenter`).
 
 MIT License — Sayanth Rock.

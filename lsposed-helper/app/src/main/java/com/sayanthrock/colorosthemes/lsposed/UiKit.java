@@ -327,6 +327,7 @@ final class UiKit {
 
     private LinearLayout tile(String title, String sub, View.OnClickListener click) {
         LinearLayout t = col();
+        if (click == null) { t.setVisibility(View.INVISIBLE); return t; }
         t.setPadding(dp(14), dp(14), dp(14), dp(14));
         GradientDrawable bg = glassCardBg(false);
         t.setBackground(new RippleDrawable(
