@@ -216,4 +216,49 @@ public class RockCustomizerUnitTest {
         assertEquals("R", IconStudio.monogramText("   "));
         assertEquals("R", IconStudio.monogramText(null));
     }
+
+    @Test
+    public void themePackCodecRoundTripsAndBuildsValidOplusXml() throws Exception {
+        ThemePackCodec.ThemePack pack = new ThemePackCodec.ThemePack(
+                "Wine Night!", "Wine & Gold", "Sayanth", "Rich <velvet> theme",
+                "amoled", 1, 0xFF210710, 0xFFD94E73, 2,
+                44, 18, 115, true, "MainActivityWine", 0, 1, 0xFF470F22, 0xFFF5D7BC, false);
+        String json = ThemePackCodec.toJson(pack).toString();
+        ThemePackCodec.ThemePack back = ThemePackCodec.fromJson(json);
+        assertEquals("wine-night", back.id);
+        assertEquals("amoled", back.uiMode);
+        assertEquals(1, back.accentIndex);
+        assertEquals(44, back.blurPct);
+        assertEquals(18, back.dimPct);
+        assertEquals(115, back.satPct);
+        assertTrue(back.vignette);
+        assertEquals("MainActivityWine", back.logoAlias);
+
+        String xml = ThemePackCodec.buildThemeInfoXml(pack);
+        assertTrue(xml.contains("<OplusSmartPhoneThemeInfo>"));
+        assertTrue(xml.contains("<VersionName>3.2.0</VersionName>"));
+        assertTrue(xml.contains("<package name=\"wallpaper\" version=\"1\" />"));
+        assertTrue(xml.contains("<package name=\"rock_theme\" version=\"1\" />"));
+        assertEquals("Sayanth", ThemePackCodec.extractXmlTag(xml, "Author"));
+        assertEquals("com.sayanthrock.theme.wine_night", ThemePackCodec.extractXmlTag(xml, "PackageName"));
+
+        String colors = ThemePackCodec.buildColorsXml(pack);
+        assertTrue(colors.contains("#D94E73"));
+    }
+
+    @Test
+    public void themeLibraryContainsValidUniqueBuiltInPacks() {
+        java.util.List<ThemePackCodec.ThemePack> all = ThemeLibrary.allBuiltIn();
+        assertTrue(all.size() >= 8);
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        for (ThemePackCodec.ThemePack p : all) {
+            assertTrue("Duplicate id: " + p.id, ids.add(p.id));
+            assertTrue(p.accentIndex >= 0 && p.accentIndex <= 8);
+            assertTrue(p.blurPct >= 0 && p.blurPct <= 100);
+            assertTrue(p.dimPct >= 0 && p.dimPct <= 75);
+            assertTrue(p.builtIn);
+            assertTrue("Description truncated unexpectedly for " + p.id, p.description.length() > 50);
+        }
+        assertEquals("wine-velvet", ThemeLibrary.findById("wine-velvet").id);
+    }
 }

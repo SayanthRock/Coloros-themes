@@ -1,5 +1,15 @@
 # Changelog
 
+## v3.2.0 (2026-12-29)
+
+### Added & Improved
+- Added full in-app **Theme Center** with 3 sub-tabs: **Store**, **Wallpaper**, and **Builder**, letting customers do complete theming directly inside the app.
+- Added `ThemeLibrary` with **8 curated 1-tap Theme Packs** (`Wine Velvet`, `Desert Sand Rock`, `Midnight OLED`, `Emerald Horizon`, `Oxygen Frost`, `Solar Ember`, `Paper Minimal`, `Cosmic Violet`) that apply mode, accent, crisp Lock + blurred Home wallpapers, matching app logo, and icon studio colors together.
+- Added `MyThemesStore` (persists up to 30 customer-created or imported themes locally with apply, export, share, and delete actions).
+- Added `ThemePackCodec` (`OplusSmartPhoneThemeInfo` `themeInfo.xml`, `rock_theme.json`, `colors.xml`, XXE-safe tag extraction, 240-char description preservation) and upgraded `ThemePackageInspector` for `.theme` export (`wallpaper`, `lock_wallpaper`, `picture/preview.png`) and safe in-app preview/import (zip-slip checks, bounded bitmap decoding, 1-tap Rock pack apply, and Lock/Home/Blur Home wallpaper apply for third-party `.theme` files).
+- Added read-only `ThemeShareProvider` (`${applicationId}.themes`, confined strictly to `cacheDir/shared_themes`) so customers can share `.theme` packs directly via WhatsApp, Telegram, Nearby Share, or Drive.
+- Expanded unit test suite to `12/12` passing (`ThemePackCodec`, `ThemeLibrary`, full description retention).
+
 ## v3.1.0 (2026-12-29)
 
 ### Added & Improved

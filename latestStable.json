@@ -3,11 +3,11 @@
   "project": "ColorOS Themes Rock",
   "packageId": "coloros_themes_rock",
   "channel": "stable",
-  "version": "v3.1.0",
-  "versionCode": 19,
-  "helperApkVersion": "3.1.0",
-  "helperApkVersionCode": 19,
-  "status": "rock-customizer-v3-1-ready",
+  "version": "v3.2.0",
+  "versionCode": 20,
+  "helperApkVersion": "3.2.0",
+  "helperApkVersionCode": 20,
+  "status": "rock-customizer-v3-2-ready",
   "releaseLevel": "Stable",
   "recommendedForCustomers": true,
   "requiresRoot": false,
@@ -27,13 +27,14 @@
   "featureLabelsRequired": true,
   "systemlessOnly": true,
   "safetyMessage": "Works on both non-rooted and rooted devices. Standard tools need no root; ADB/Shizuku (WRITE_SECURE_SETTINGS) unlocks animation scales, blur lag-fix, and status bar icon controls; Magisk/KernelSU/APatch root unlocks DPI, overlay exploration, SystemUI restart, and safe systemless module tools. Test OEM-specific keys per phone and ROM.",
-  "downloadUrl": "https://github.com/SayanthRock/Coloros-themes/releases/tag/v3.1.0",
+  "downloadUrl": "https://github.com/SayanthRock/Coloros-themes/releases/tag/v3.2.0",
   "changelog": [
-    "Redesigned UI with 2026 glassmorphic cards, ambient accent glow, Wine Velvet accent (9 total), tactile press feedback, smooth tab transitions, and dual-mode Lock/Home preview.",
-    "Added Blurred & Frosted Wallpaper Studio (pure-Java multi-pass blur 0-100%, dark scrim, saturation, vignette, blur current wallpaper, and 1-tap Crisp Lock + Blurred Home).",
-    "Added 10 curated wallpaper palettes including Wine Velvet and Burgundy Rose.",
-    "Added live 6-logo App Icon Switcher (Prism Gold, Wine Velvet, Emerald Mint, Oxygen Blue, Midnight OLED, Minimal Mono) using activity-alias with no root.",
-    "Added no-root Custom Home-Screen Icon Studio using ShortcutManager (5 shapes, 4 styles, custom colors, monogram, custom label, Pin to Home Screen).",
-    "Retained full v3.0.0 suite: dual-path Standard / ADB-Shizuku / Root tweaks, 15 status bar icon toggles, live volume sliders, .theme inspector, systemless module ZIP builder, JSON backup/restore, diagnostics, package scanner, and English/Malayalam UI."
+    "Added full in-app Theme Center with 3 sub-tabs: Store (8 curated complete Theme Packs + My Themes), Wallpaper (blur/frost studio), and Builder (create, save, export, and share custom .theme packs).",
+    "Added 8 built-in 1-tap Theme Packs (Wine Velvet, Desert Sand Rock, Midnight OLED, Emerald Horizon, Oxygen Frost, Solar Ember, Paper Minimal, Cosmic Violet) applying UI mode, accent, crisp Lock + blurred Home wallpapers, matching app logo, and icon studio colors.",
+    "Added MyThemesStore (up to 30 customer-created/imported themes persisted locally) with apply, export, share, and delete actions.",
+    "Added real OplusSmartPhoneThemeInfo .theme archive export (themeInfo.xml, rock_theme.json, colors.xml, wallpaper, lock_wallpaper, picture/preview.png) validated by scripts/inspect-theme-package.py.",
+    "Added safe in-app .theme import with rich preview strip (Lock, Home, previews), XXE-safe XML tag reading, zip-slip protection, 1-tap apply & save for Rock packs, and Set Lock / Set Home / Blur Home for third-party .theme wallpapers.",
+    "Added read-only ThemeShareProvider (content:// authority confined to cacheDir/shared_themes) for direct sharing via WhatsApp, Telegram, Nearby Share, or Drive.",
+    "Expanded JUnit 4 test suite to 12/12 passing tests and bumped app/module to v3.2.0 (versionCode 20)."
   ]
 }

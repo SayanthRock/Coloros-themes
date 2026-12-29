@@ -71,6 +71,7 @@ public class MainActivity extends Activity {
     private static final int REQ_EXPORT_MODULE = 3105;
     private static final int REQ_PICK_SOUND = 3106;
     private static final int REQ_EXPORT_ADB = 3107;
+    private static final int REQ_EXPORT_THEME = 3108;
 
     private static final String PREFS = "rock_customizer_v3";
     private static final String REPO_URL = "https://github.com/SayanthRock/Coloros-themes";
@@ -91,6 +92,7 @@ public class MainActivity extends Activity {
     };
 
     private int currentTab = 0;
+    private int themeSubTab = 0; // 0 = Store, 1 = Wallpaper & Blur, 2 = Builder & Style
     private int powerSubTab = 0; // 0 = Root & Backup, 1 = Diagnostics & Help
     private int insetTop = 0;
     private int insetBottom = 0;
@@ -112,6 +114,7 @@ public class MainActivity extends Activity {
     private String moduleAnimDraft = "fast";
     private String moduleBatteryDraft = "balanced";
     private boolean moduleBlurOffDraft = false;
+    private ThemePackCodec.ThemePack pendingExportPack = null;
 
     // Wallpaper studio preview cache
     private Bitmap rawPreviewBmp = null;
@@ -144,6 +147,7 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         if (savedInstanceState != null) {
             currentTab = savedInstanceState.getInt("tab", 0);
+            themeSubTab = savedInstanceState.getInt("theme_sub", 0);
             powerSubTab = savedInstanceState.getInt("power_sub", 0);
             savedRootCmd = savedInstanceState.getString("root_cmd", "");
         }
@@ -165,6 +169,7 @@ public class MainActivity extends Activity {
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putInt("tab", currentTab);
+        outState.putInt("theme_sub", themeSubTab);
         outState.putInt("power_sub", powerSubTab);
         outState.putString("root_cmd", savedRootCmd);
     }
@@ -578,10 +583,283 @@ public class MainActivity extends Activity {
     }
 
     // =========================================================================
-    // TAB 1 — THEME & BLURRED WALLPAPER STUDIO (100% No Root)
+    // TAB 1 — COMPLETE IN-APP THEME CENTER (Store | Wallpaper | Builder)
     // =========================================================================
 
     private void pageTheme() {
+        LinearLayout subTabs = ui.row();
+        subTabs.addView(ui.pillBtn(ui.tr("Store", "സ്റ്റോർ"), themeSubTab == 0, v -> {
+            themeSubTab = 0;
+            render(false, true);
+        }), ui.weight(2));
+        subTabs.addView(ui.pillBtn(ui.tr("Wallpaper", "വാൾപേപ്പർ"), themeSubTab == 1, v -> {
+            themeSubTab = 1;
+            render(false, true);
+        }), ui.weight(2));
+        subTabs.addView(ui.pillBtn(ui.tr("Builder", "ബിൽഡർ"), themeSubTab == 2, v -> {
+            themeSubTab = 2;
+            render(false, true);
+        }), ui.weight(2));
+        content.addView(subTabs, ui.cardLp());
+
+        if (themeSubTab == 0) pageThemeStore();
+        else if (themeSubTab == 1) pageWallpaperStudio();
+        else pageThemeBuilder();
+    }
+
+    private void pageThemeStore() {
+        // Quick Store Actions (Save Current + Import any .theme)
+        LinearLayout topActs = ui.row();
+        topActs.addView(ui.button(ui.tr("Save my theme", "എന്റെ തീം സേവ്"), true,
+                v -> showSaveThemeDialog()), ui.weight(3));
+        topActs.addView(ui.button(ui.tr("Import .theme", ".theme ഇംപോർട്ട്"), false,
+                v -> pickForResult(REQ_INSPECT_THEME, "*/*")), ui.weight(3));
+        content.addView(topActs, ui.cardLp());
+
+        // Customer's Saved Themes
+        List<ThemePackCodec.ThemePack> saved = MyThemesStore.list(this);
+        if (!saved.isEmpty()) {
+            ui.addSection(content, ui.tr("My saved themes (" + saved.size() + ")",
+                    "സേവ് ചെയ്ത തീമുകൾ (" + saved.size() + ")"),
+                    ui.tr("Apply, export .theme, or share with any customer", "ഒറ്റ ടാപ്പിൽ പ്രയോഗിക്കാം / ഷെയർ ചെയ്യാം"));
+            for (ThemePackCodec.ThemePack pack : saved) {
+                content.addView(themePackCard(pack, false), ui.cardLp());
+            }
+        }
+
+        // Built-in Complete Theme Store (8 Flagship Packs)
+        ui.addSection(content, ui.tr("Theme Store — All inside this app", "തീം സ്റ്റോർ — എല്ലാം ഈ ആപ്പിൽ"),
+                ui.tr("One tap applies Lock wallpaper, blurred Home wallpaper, UI colors, accent & matching app logo (no root needed)",
+                        "ലോക്ക്, ബ്ലർ ഹോം വാൾപേപ്പർ, നിറം, ആപ്പ് ലോഗോ എല്ലാം ഒറ്റ ടാപ്പിൽ മാറും"));
+        for (ThemePackCodec.ThemePack pack : ThemeLibrary.allBuiltIn()) {
+            content.addView(themePackCard(pack, true), ui.cardLp());
+        }
+
+        ui.addInfoCard(content, ui.tr("Honest OEM note", "കുറിപ്പ്"),
+                ui.tr("Everything inside Rock Customizer, wallpapers, blurred Home pairs, app logos, pinned custom home icons, and exported .theme packs works 100% inside this app without root. System-wide fonts & Theme Store icon packages can still be opened from the Icons / Tweaks tabs or exported as a systemless module in Builder.",
+                        "വാൾപേപ്പർ, ബ്ലർ ഹോം, ആപ്പ് ലോഗോ, കസ്റ്റം ഐക്കൺ, .theme എക്സ്പോർട്ട്/ഇംപോർട്ട് എല്ലാം root ഇല്ലാതെ ഈ ആപ്പിൽ തന്നെ ചെയ്യാം."),
+                ui.tr("All-in-app", "ആപ്പിൽ"), ui.p.ok);
+    }
+
+    private LinearLayout themePackCard(ThemePackCodec.ThemePack pack, boolean builtIn) {
+        LinearLayout c = ui.card(false);
+
+        LinearLayout head = ui.row();
+        // Dual Crisp/Blurred mini swatch
+        LinearLayout dual = ui.row();
+        dual.setPadding(0, 0, 0, 0);
+        View leftSw = new View(this);
+        leftSw.setBackground(ui.gradientBox(pack.gradientStart, pack.gradientEnd, 12, 0x33FFFFFF));
+        dual.addView(leftSw, new LinearLayout.LayoutParams(ui.dp(34), ui.dp(54)));
+        View rightSw = new View(this);
+        int softA = ContrastUtils.blend(pack.gradientStart, pack.gradientEnd, 0.45f);
+        int softB = ContrastUtils.blend(pack.gradientEnd, 0xFF0A0B0F, pack.dimPct / 100f);
+        rightSw.setBackground(ui.gradientBox(softA, softB, 12, 0x33FFFFFF));
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ui.dp(24), ui.dp(54));
+        rlp.setMargins(ui.dp(4), 0, ui.dp(12), 0);
+        dual.addView(rightSw, rlp);
+        head.addView(dual);
+
+        LinearLayout meta = ui.col();
+        LinearLayout titleRow = ui.row();
+        titleRow.addView(ui.tv(pack.name, ui.ts(15.5f), ui.p.text, true),
+                new LinearLayout.LayoutParams(0, -2, 1f));
+        titleRow.addView(ui.softChip(builtIn ? pack.uiMode.toUpperCase(Locale.US) : ui.tr("Saved", "സേവ്"),
+                builtIn ? UiKit.ACCENT_COLORS[ContrastUtils.clampInt(pack.accentIndex, 0, UiKit.ACCENT_COLORS.length - 1)] : ui.p.ok));
+        meta.addView(titleRow);
+
+        TextView desc = ui.tv(pack.description, ui.ts(11.5f), ui.p.muted, false);
+        desc.setPadding(0, ui.dp(4), 0, ui.dp(6));
+        desc.setLineSpacing(ui.dp(1), 1.15f);
+        meta.addView(desc);
+
+        // Mini palette dots + metadata
+        LinearLayout dots = ui.row();
+        int[] swatches = {
+                pack.gradientStart,
+                pack.gradientEnd,
+                UiKit.ACCENT_COLORS[ContrastUtils.clampInt(pack.accentIndex, 0, UiKit.ACCENT_COLORS.length - 1)],
+                pack.iconBg
+        };
+        for (int sw : swatches) {
+            View dot = new View(this);
+            dot.setBackground(ui.rounded(sw, 999, 0x44FFFFFF));
+            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(ui.dp(13), ui.dp(13));
+            dlp.setMargins(0, 0, ui.dp(5), 0);
+            dots.addView(dot, dlp);
+        }
+        TextView info = ui.tv("Blur " + pack.blurPct + "% • by " + pack.author,
+                ui.ts(10.5f), ui.p.muted, false);
+        info.setPadding(ui.dp(4), 0, 0, 0);
+        dots.addView(info);
+        meta.addView(dots);
+
+        head.addView(meta, new LinearLayout.LayoutParams(0, -2, 1f));
+        c.addView(head);
+
+        LinearLayout acts = ui.row();
+        acts.setPadding(0, ui.dp(10), 0, 0);
+        acts.addView(ui.pillBtn(ui.tr("Apply Theme", "പ്രയോഗിക്കുക"), true,
+                v -> applyThemePack(pack)), ui.weight(3));
+        acts.addView(ui.pillBtn(".theme", false,
+                v -> exportThemePack(pack)), ui.weight(2));
+        acts.addView(ui.pillBtn(ui.tr("Share", "ഷെയർ"), false,
+                v -> shareThemePack(pack)), ui.weight(2));
+        if (!builtIn) {
+            acts.addView(ui.pillBtn("✕", false, v -> confirm(
+                    ui.tr("Delete theme?", "തീം നീക്കം ചെയ്യണോ?"),
+                    pack.name,
+                    () -> {
+                        MyThemesStore.delete(this, pack.id);
+                        render(true, false);
+                    })), ui.weight(1));
+        }
+        c.addView(acts);
+        return c;
+    }
+
+    private ThemePackCodec.ThemePack buildPackFromCurrentState(String name, String author, String desc) {
+        int g = ContrastUtils.clampInt(prefs().getInt("gradient", 1), 0, WallpaperStudio.PRESET_COLORS.length - 1);
+        String mode = prefs().getString("preview_mode", "preset");
+        int start = "custom".equals(mode) ? prefs().getInt("custom_start", 0xFF210710) : WallpaperStudio.PRESET_COLORS[g][0];
+        int end = "custom".equals(mode) ? prefs().getInt("custom_end", 0xFFD94E73) : WallpaperStudio.PRESET_COLORS[g][1];
+        int style = "custom".equals(mode) ? prefs().getInt("custom_style", 0) : 0;
+        String id = ThemePackCodec.safeId(name) + "-" + (System.currentTimeMillis() % 10000);
+        return new ThemePackCodec.ThemePack(
+                id, name, author, desc,
+                prefs().getString("ui_mode", "dark"),
+                prefs().getInt("accent", 1),
+                start, end, style,
+                blurPct(), dimPct(), satPct(), blurVig(),
+                currentLogo().aliasName,
+                customIconShape, customIconStyle, customIconBg, customIconFg,
+                false
+        );
+    }
+
+    private void showSaveThemeDialog() {
+        LinearLayout box = ui.col();
+        int pad = ui.dp(16);
+        box.setPadding(pad, ui.dp(8), pad, 0);
+        EditText nameEt = new EditText(this);
+        nameEt.setHint(ui.tr("Theme name (e.g. My Night Wine)", "തീമിന്റെ പേര്"));
+        nameEt.setText("My Rock Theme");
+        box.addView(nameEt, ui.wrap());
+        EditText authorEt = new EditText(this);
+        authorEt.setHint(ui.tr("Author name", "നിർമ്മാതാവിന്റെ പേര്"));
+        authorEt.setText(prefs().getString("last_author", "Rock Customer"));
+        box.addView(authorEt, ui.wrap());
+        EditText descEt = new EditText(this);
+        descEt.setHint(ui.tr("Short description", "വിവരണം"));
+        descEt.setText("Custom wallpaper, blur, accent, logo & icon theme.");
+        box.addView(descEt, ui.wrap());
+
+        new AlertDialog.Builder(this)
+                .setTitle(ui.tr("Save current setup as theme", "ഇപ്പോഴത്തെ ശൈലി തീമായി സേവ് ചെയ്യൂ"))
+                .setView(box)
+                .setPositiveButton(ui.tr("Save", "സേവ്"), (d, w) -> {
+                    String name = nameEt.getText().toString().trim();
+                    String author = authorEt.getText().toString().trim();
+                    String desc = descEt.getText().toString().trim();
+                    prefs().edit().putString("last_author", author.isEmpty() ? "Rock Customer" : author).apply();
+                    ThemePackCodec.ThemePack pack = buildPackFromCurrentState(name, author, desc);
+                    MyThemesStore.save(this, pack);
+                    toast(pack.name + ui.tr(" saved to My Themes!", " സേവ് ചെയ്തു!"));
+                    render(true, false);
+                })
+                .setNegativeButton(ui.tr("Cancel", "റദ്ദാക്കൂ"), null)
+                .show();
+    }
+
+    private void applyThemePack(ThemePackCodec.ThemePack pack) {
+        usingLiveWallpaperBmp = false;
+        rawPreviewKey = "";
+        effectPreviewKey = "";
+        prefs().edit()
+                .putString("ui_mode", pack.uiMode)
+                .putInt("accent", pack.accentIndex)
+                .putString("preview_mode", "custom")
+                .putInt("custom_start", pack.gradientStart)
+                .putInt("custom_end", pack.gradientEnd)
+                .putInt("custom_style", pack.gradientStyle)
+                .putInt("blur_pct", pack.blurPct)
+                .putInt("dim_pct", pack.dimPct)
+                .putInt("sat_pct", pack.satPct)
+                .putBoolean("blur_vignette", pack.vignette)
+                .apply();
+        customIconShape = pack.iconShape;
+        customIconStyle = pack.iconStyle;
+        customIconBg = pack.iconBg;
+        customIconFg = pack.iconFg;
+        IconStudio.switchAppLogo(this, pack.logoAlias);
+        render(true, false);
+
+        toast(ui.tr("Applying ", "പ്രയോഗിക്കുന്നു: ") + pack.name + "…");
+        new Thread(() -> {
+            String msg;
+            try {
+                int[] sz = WallpaperStudio.screenSize(this);
+                Bitmap crisp = WallpaperStudio.renderGradient(sz[0], sz[1],
+                        pack.gradientStart, pack.gradientEnd, pack.gradientStyle);
+                Bitmap blurred = WallpaperStudio.applyEffects(crisp,
+                        pack.blurPct, pack.dimPct, pack.satPct, pack.vignette);
+                WallpaperStudio.applyWallpaper(this, crisp, WallpaperManager.FLAG_LOCK);
+                WallpaperStudio.applyWallpaper(this, blurred, WallpaperManager.FLAG_SYSTEM);
+                blurred.recycle();
+                crisp.recycle();
+                msg = pack.name + " applied — Lock, Blurred Home, Logo & UI updated!";
+            } catch (Exception e) {
+                msg = "UI & logo applied (wallpaper error: " + e.getMessage() + ")";
+            }
+            final String out = msg;
+            runOnUiThread(() -> toast(out));
+        }).start();
+    }
+
+    private void exportThemePack(ThemePackCodec.ThemePack pack) {
+        pendingExportPack = pack;
+        createDoc(REQ_EXPORT_THEME, "application/zip", ThemePackCodec.safeId(pack.name) + ".theme");
+    }
+
+    private void shareThemePack(ThemePackCodec.ThemePack pack) {
+        toast(ui.tr("Packaging .theme file…", ".theme ഫയൽ തയ്യാറാക്കുന്നു…"));
+        new Thread(() -> {
+            try {
+                int[] sz = WallpaperStudio.screenSize(this);
+                Bitmap crisp = WallpaperStudio.renderGradient(sz[0], sz[1],
+                        pack.gradientStart, pack.gradientEnd, pack.gradientStyle);
+                Bitmap blurred = WallpaperStudio.applyEffects(crisp,
+                        pack.blurPct, pack.dimPct, pack.satPct, pack.vignette);
+                Bitmap preview = WallpaperStudio.renderGradient(360, 640,
+                        pack.gradientStart, pack.gradientEnd, pack.gradientStyle);
+                java.io.File outFile = new java.io.File(ThemeShareProvider.sharedDir(this),
+                        ThemePackCodec.safeId(pack.name) + ".theme");
+                try (java.io.FileOutputStream fos = new java.io.FileOutputStream(outFile)) {
+                    ThemePackageInspector.exportThemeArchive(fos, pack, crisp, blurred, preview);
+                }
+                crisp.recycle();
+                blurred.recycle();
+                preview.recycle();
+                Uri shareUri = ThemeShareProvider.uriForFile(this, outFile);
+                runOnUiThread(() -> {
+                    Intent send = new Intent(Intent.ACTION_SEND)
+                            .setType("application/zip")
+                            .putExtra(Intent.EXTRA_STREAM, shareUri)
+                            .putExtra(Intent.EXTRA_SUBJECT, pack.name + " (.theme)")
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    try {
+                        startActivity(Intent.createChooser(send, ui.tr("Share .theme pack", ".theme ഷെയർ ചെയ്യൂ")));
+                    } catch (ActivityNotFoundException e) {
+                        toast(ui.tr("No share app found — use .theme export", "ഷെയർ ആപ്പ് കണ്ടില്ല"));
+                    }
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> toast("Share failed: " + e.getMessage()));
+            }
+        }).start();
+    }
+
+    private void pageWallpaperStudio() {
         int activeGrad = ContrastUtils.clampInt(prefs().getInt("gradient", 1), 0, WallpaperStudio.PRESET_COLORS.length - 1);
         int customStart = prefs().getInt("custom_start", 0xFF210710);
         int customEnd = prefs().getInt("custom_end", 0xFFD94E73);
@@ -603,7 +881,6 @@ public class MainActivity extends Activity {
                 : ("custom".equals(previewMode) ? ui.tr("Custom", "കസ്റ്റം")
                 : WallpaperStudio.PRESET_NAMES[activeGrad])));
 
-        // Interactive dual-mode phone frame preview
         LinearLayout prevCard = ui.card(true);
         prevCard.setGravity(Gravity.CENTER_HORIZONTAL);
         prevCard.addView(ui.phonePreview(effectPreviewBmp != null ? effectPreviewBmp : rawPreviewBmp, cap, previewHomeMode));
@@ -635,9 +912,8 @@ public class MainActivity extends Activity {
         prevCard.addView(pairBtn, plp);
         content.addView(prevCard, ui.cardLp());
 
-        // --- Blur & Glass Effects Studio ---
         ui.addSection(content, ui.tr("Wallpaper blur & glass studio", "വാൾപേപ്പർ ബ്ലർ സ്റ്റുഡിയോ"),
-                ui.tr("Real multi-pass blur — zero root needed, works on every Android", "Root വേണ്ട — ഏത് ഫോട്ടോയും ബ്ലർ ചെയ്യാം"));
+                ui.tr("Real multi-pass blur — zero root needed", "Root വേണ്ട — ഏത് ഫോട്ടോയും ബ്ലർ ചെയ്യാം"));
         LinearLayout fxCard = ui.card(false);
         ui.addSliderInline(fxCard, ui.tr("Blur strength", "ബ്ലർ അളവ്"), blur + "%", 100, blur,
                 v -> v + "%", v -> {
@@ -670,7 +946,6 @@ public class MainActivity extends Activity {
         fxCard.addView(fxBtns);
         content.addView(fxCard, ui.cardLp());
 
-        // Photo & Live wallpaper source
         ui.addSection(content, ui.tr("Image source", "വാൾപേപ്പർ ഉറവിടം"), "");
         LinearLayout srcRow = ui.row();
         srcRow.addView(ui.button(ui.tr("Pick photo", "ഫോട്ടോ"), true, v -> pickImage()), ui.weight(2));
@@ -684,9 +959,7 @@ public class MainActivity extends Activity {
                 })), ui.weight(2));
         content.addView(srcRow, ui.cardLp());
 
-        // 10 Curated Gradients
-        ui.addSection(content, ui.tr("Curated palettes (10)", "ഗ്രേഡിയന്റ് വാൾപേപ്പറുകൾ (10)"),
-                ui.tr("Includes Wine Velvet & Burgundy Rose — tap to preview & blur", "ടാപ്പ് ചെയ്ത് പ്രിവ്യൂ & ബ്ലർ ചെയ്യൂ"));
+        ui.addSection(content, ui.tr("Curated palettes (10)", "ഗ്രേഡിയന്റ് വാൾപേപ്പറുകൾ (10)"), "");
         for (int i = 0; i < WallpaperStudio.PRESET_NAMES.length; i += 2) {
             LinearLayout r = ui.row();
             r.addView(gradientTile(i, previewMode, activeGrad), ui.weight(4));
@@ -700,7 +973,6 @@ public class MainActivity extends Activity {
             content.addView(r, rlp);
         }
 
-        // Custom 2-Color Studio
         ui.addSection(content, ui.tr("Custom 2-color studio", "കസ്റ്റം വാൾപേപ്പർ"), "");
         LinearLayout customCard = ui.card(false);
         customCard.addView(ui.tv(ui.tr("Color 1", "നിറം 1"), ui.ts(12), ui.p.muted, true));
@@ -728,8 +1000,9 @@ public class MainActivity extends Activity {
         }
         customCard.addView(styleRow);
         content.addView(customCard, ui.cardLp());
+    }
 
-        // App Appearance (9 accents incl. Wine Velvet!)
+    private void pageThemeBuilder() {
         ui.addSection(content, ui.tr("App style & accent", "ആപ്പ് ശൈലിയും നിറവും"),
                 ui.tr("Live glass UI repaint", "ഉടൻ മാറും"));
         LinearLayout appCard = ui.card(false);
@@ -766,13 +1039,15 @@ public class MainActivity extends Activity {
         appCard.addView(accScroll);
         content.addView(appCard, ui.cardLp());
 
-        // Inspector & Module Builder
-        ui.addSection(content, ui.tr("Theme packages & module ZIP", "തീം പാക്കേജും മൊഡ്യൂൾ ബിൽഡറും"), "");
-        ui.addAction(content, ui.tr("Inspect .theme / .zip package", ".theme / .zip പരിശോധിക്കൂ"), false,
+        ui.addSection(content, ui.tr("Import & preview .theme file", ".theme പരിശോധിക്കൂ & പ്രയോഗിക്കൂ"),
+                ui.tr("Works with Rock packs and ColorOS/realme/OnePlus .theme archives",
+                        "ഏത് .theme ഫയലും ആപ്പിൽ തുറന്ന് വാൾപേപ്പറുകൾ പ്രയോഗിക്കാം"));
+        ui.addAction(content, ui.tr("Open / import .theme or .zip", ".theme / .zip തുറക്കൂ"), true,
                 v -> pickForResult(REQ_INSPECT_THEME, "*/*"));
+
+        ui.addSection(content, ui.tr("Systemless module ZIP builder", "Systemless മൊഡ്യൂൾ ZIP"),
+                ui.tr("For rooted Magisk / KernelSU / APatch phones", "റൂട്ട് ചെയ്ത ഫോണുകൾക്ക്"));
         LinearLayout modCard = ui.card(false);
-        modCard.addView(ui.tv(ui.tr("Flashable systemless module ZIP", "Systemless മൊഡ്യൂൾ ZIP"), ui.ts(14), ui.p.text, true));
-        modCard.addView(ui.spacer(8));
         EditText nameEt = new EditText(this);
         nameEt.setText(moduleNameDraft);
         nameEt.setTextColor(ui.p.text);
@@ -801,7 +1076,7 @@ public class MainActivity extends Activity {
         modCard.addView(mAnim);
         modCard.addView(ui.spacer(6));
         modCard.addView(ui.button(ui.tr("Export module ZIP", "മൊഡ്യൂൾ ZIP സേവ്"), true,
-                v -> createDoc(REQ_EXPORT_MODULE, "application/zip", "Rock-ColorOS-Customizer-v3.1.zip")));
+                v -> createDoc(REQ_EXPORT_MODULE, "application/zip", "Rock-ColorOS-Customizer-v3.2.zip")));
         content.addView(modCard, ui.cardLp());
     }
 
@@ -1889,11 +2164,38 @@ public class MainActivity extends Activity {
             toast(ui.tr("Photo loaded — adjust Blur/Dim and apply!", "ഫോട്ടോ ലോഡ് ചെയ്തു!"));
             render(true, false);
         } else if (requestCode == REQ_INSPECT_THEME) {
+            toast(ui.tr("Reading .theme package…", ".theme പാക്കേജ് വായിക്കുന്നു…"));
             new Thread(() -> {
-                String rep = ThemePackageInspector.inspect(this, uri);
-                runOnUiThread(() -> new AlertDialog.Builder(this).setTitle("Package inspection").setMessage(rep)
-                        .setPositiveButton("Copy", (d, w) -> copyText("Theme report", rep))
-                        .setNegativeButton("Close", null).show());
+                ThemePackageInspector.ImportedTheme imported = ThemePackageInspector.importTheme(this, uri);
+                runOnUiThread(() -> showImportedThemeDialog(imported));
+            }).start();
+        } else if (requestCode == REQ_EXPORT_THEME) {
+            final ThemePackCodec.ThemePack pack = pendingExportPack;
+            pendingExportPack = null;
+            if (pack == null) return;
+            toast(ui.tr("Building .theme package…", ".theme നിർമ്മിക്കുന്നു…"));
+            new Thread(() -> {
+                String msg;
+                try {
+                    int[] sz = WallpaperStudio.screenSize(this);
+                    Bitmap crisp = WallpaperStudio.renderGradient(sz[0], sz[1],
+                            pack.gradientStart, pack.gradientEnd, pack.gradientStyle);
+                    Bitmap blurred = WallpaperStudio.applyEffects(crisp,
+                            pack.blurPct, pack.dimPct, pack.satPct, pack.vignette);
+                    Bitmap preview = WallpaperStudio.renderGradient(360, 640,
+                            pack.gradientStart, pack.gradientEnd, pack.gradientStyle);
+                    try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+                        ThemePackageInspector.exportThemeArchive(out, pack, crisp, blurred, preview);
+                    }
+                    crisp.recycle();
+                    blurred.recycle();
+                    preview.recycle();
+                    msg = pack.name + ".theme exported!";
+                } catch (Exception e) {
+                    msg = "Export failed: " + e.getMessage();
+                }
+                final String outMsg = msg;
+                runOnUiThread(() -> toast(outMsg));
             }).start();
         } else if (requestCode == REQ_EXPORT_MODULE) {
             new Thread(() -> {
@@ -2047,6 +2349,106 @@ public class MainActivity extends Activity {
             @Override public void onTextChanged(CharSequence s, int st, int b, int c) { }
             @Override public void afterTextChanged(Editable s) { onText.accept(s == null ? "" : s.toString()); }
         };
+    }
+
+    private void showImportedThemeDialog(ThemePackageInspector.ImportedTheme imported) {
+        ScrollView sv = new ScrollView(this);
+        LinearLayout box = ui.col();
+        int pad = ui.dp(14);
+        box.setPadding(pad, ui.dp(8), pad, ui.dp(8));
+
+        box.addView(ui.tv(imported.title, ui.ts(16), ui.p.text, true));
+        box.addView(ui.tv(ui.tr("Author: ", "നിർമ്മാതാവ്: ") + imported.author, ui.ts(12), ui.p.muted, false));
+        box.addView(ui.spacer(8));
+
+        // Preview strip of any extracted images
+        Bitmap hero = imported.lockBitmap != null ? imported.lockBitmap
+                : (imported.homeBitmap != null ? imported.homeBitmap
+                : (!imported.previews.isEmpty() ? imported.previews.get(0).bitmap : null));
+        if (imported.lockBitmap != null || imported.homeBitmap != null || !imported.previews.isEmpty()) {
+            HorizontalScrollView strip = new HorizontalScrollView(this);
+            strip.setHorizontalScrollBarEnabled(false);
+            LinearLayout row = ui.row();
+            if (imported.lockBitmap != null) addThumb(row, imported.lockBitmap, "Lock");
+            if (imported.homeBitmap != null) addThumb(row, imported.homeBitmap, "Home");
+            for (ThemePackageInspector.NamedBitmap nb : imported.previews) {
+                addThumb(row, nb.bitmap, "Preview");
+            }
+            strip.addView(row);
+            box.addView(strip);
+            box.addView(ui.spacer(10));
+        }
+
+        if (imported.rockPack != null) {
+            box.addView(ui.button(ui.tr("Apply & save Rock theme (1 tap)", "തീം പ്രയോഗിച്ച് സേവ് ചെയ്യൂ"), true, v -> {
+                MyThemesStore.save(this, imported.rockPack);
+                applyThemePack(imported.rockPack);
+            }));
+            box.addView(ui.spacer(6));
+        }
+
+        if (hero != null) {
+            final Bitmap lockSrc = imported.lockBitmap != null ? imported.lockBitmap : hero;
+            final Bitmap homeSrc = imported.homeBitmap != null ? imported.homeBitmap : hero;
+            LinearLayout wRow = ui.row();
+            wRow.addView(ui.pillBtn(ui.tr("Set Lock", "ലോക്ക്"), false, v -> applyExtractedBitmap(lockSrc, WallpaperManager.FLAG_LOCK, false)), ui.weight(2));
+            wRow.addView(ui.pillBtn(ui.tr("Set Home", "ഹോം"), false, v -> applyExtractedBitmap(homeSrc, WallpaperManager.FLAG_SYSTEM, false)), ui.weight(2));
+            wRow.addView(ui.pillBtn(ui.tr("Blur Home", "ബ്ലർ ഹോം"), true, v -> applyExtractedBitmap(homeSrc, WallpaperManager.FLAG_SYSTEM, true)), ui.weight(2));
+            box.addView(wRow);
+            box.addView(ui.spacer(8));
+        }
+
+        TextView rep = ui.tv(imported.report, 11.5f, ui.p.muted, false);
+        rep.setTypeface(Typeface.MONOSPACE);
+        rep.setTextIsSelectable(true);
+        box.addView(rep);
+        sv.addView(box);
+
+        new AlertDialog.Builder(this)
+                .setTitle(ui.tr("Imported .theme package", ".theme പാക്കേജ്"))
+                .setView(sv)
+                .setPositiveButton(ui.tr("Copy report", "കോപ്പി"), (d, w) -> copyText("Theme report", imported.report))
+                .setNegativeButton(ui.tr("Close", "അടയ്ക്കൂ"), null)
+                .show();
+    }
+
+    private void addThumb(LinearLayout row, Bitmap bmp, String caption) {
+        LinearLayout col = ui.col();
+        col.setGravity(Gravity.CENTER_HORIZONTAL);
+        ImageView iv = new ImageView(this);
+        iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        iv.setImageBitmap(bmp);
+        iv.setClipToOutline(true);
+        iv.setBackground(ui.rounded(0xFF000000, 12, ui.p.border));
+        col.addView(iv, new LinearLayout.LayoutParams(ui.dp(74), ui.dp(120)));
+        TextView t = ui.tv(caption, 10, ui.p.muted, true);
+        t.setPadding(0, ui.dp(3), 0, 0);
+        col.addView(t);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-2, -2);
+        clp.setMargins(0, 0, ui.dp(8), 0);
+        row.addView(col, clp);
+    }
+
+    private void applyExtractedBitmap(Bitmap src, int flags, boolean blur) {
+        if (src == null || src.isRecycled()) return;
+        final Bitmap copy = src.copy(Bitmap.Config.ARGB_8888, false);
+        toast(blur ? ui.tr("Blurring & applying…", "ബ്ലർ ചെയ്ത് സെറ്റ് ചെയ്യുന്നു…")
+                : ui.tr("Applying wallpaper…", "വാൾപേപ്പർ സെറ്റ് ചെയ്യുന്നു…"));
+        new Thread(() -> {
+            String msg;
+            try {
+                Bitmap target = blur ? WallpaperStudio.applyEffects(copy, 40, 16, 108, true) : copy;
+                WallpaperStudio.applyWallpaper(this, target, flags);
+                if (target != copy) target.recycle();
+                copy.recycle();
+                msg = blur ? "Blurred wallpaper applied from .theme!" : "Wallpaper applied from .theme!";
+            } catch (Exception e) {
+                copy.recycle();
+                msg = "Failed: " + e.getMessage();
+            }
+            final String out = msg;
+            runOnUiThread(() -> toast(out));
+        }).start();
     }
 
     private void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_SHORT).show(); }
