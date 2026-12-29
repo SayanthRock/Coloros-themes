@@ -17,9 +17,13 @@ public final class BackupCodec {
         public int accent = 0;
         public String uiMode = "dark";
         public int gradient = 0;
-        public int customColorStart = 0xFF0F4C81;
-        public int customColorEnd = 0xFF62E3A4;
+        public int customColorStart = 0xFF210710;
+        public int customColorEnd = 0xFFD94E73;
         public int customStyle = 0;
+        public int blurPct = 0;
+        public int dimPct = 0;
+        public int satPct = 100;
+        public boolean blurVignette = false;
         public boolean easyMode = false;
         public String language = "en";
         public String themeTargetId = ThemeTargetRegistry.DEFAULT_TARGET_ID;
@@ -46,12 +50,16 @@ public final class BackupCodec {
         try {
             o.put("app", APP_ID);
             o.put("schema", SCHEMA_VERSION);
-            o.put("accent", ContrastUtils.clampInt(s.accent, 0, 7));
+            o.put("accent", ContrastUtils.clampInt(s.accent, 0, 8));
             o.put("ui_mode", normalizeUiMode(s.uiMode));
-            o.put("gradient", ContrastUtils.clampInt(s.gradient, 0, 7));
+            o.put("gradient", ContrastUtils.clampInt(s.gradient, 0, 9));
             o.put("custom_start", s.customColorStart);
             o.put("custom_end", s.customColorEnd);
             o.put("custom_style", ContrastUtils.clampInt(s.customStyle, 0, 2));
+            o.put("blur_pct", ContrastUtils.clampInt(s.blurPct, 0, 100));
+            o.put("dim_pct", ContrastUtils.clampInt(s.dimPct, 0, 75));
+            o.put("sat_pct", ContrastUtils.clampInt(s.satPct, 0, 200));
+            o.put("blur_vignette", s.blurVignette);
             o.put("easy_mode", s.easyMode);
             o.put("language", "ml".equals(s.language) ? "ml" : "en");
             o.put("theme_target", ThemeTargetRegistry.isAllowed(s.themeTargetId)
@@ -82,12 +90,16 @@ public final class BackupCodec {
             throw new JSONException("Not a Rock Customizer backup file");
         }
         Snapshot s = new Snapshot();
-        s.accent = ContrastUtils.clampInt(o.optInt("accent", 0), 0, 7);
+        s.accent = ContrastUtils.clampInt(o.optInt("accent", 0), 0, 8);
         s.uiMode = normalizeUiMode(o.optString("ui_mode", "dark"));
-        s.gradient = ContrastUtils.clampInt(o.optInt("gradient", 0), 0, 7);
-        s.customColorStart = o.optInt("custom_start", 0xFF0F4C81) | 0xFF000000;
-        s.customColorEnd = o.optInt("custom_end", 0xFF62E3A4) | 0xFF000000;
+        s.gradient = ContrastUtils.clampInt(o.optInt("gradient", 0), 0, 9);
+        s.customColorStart = o.optInt("custom_start", 0xFF210710) | 0xFF000000;
+        s.customColorEnd = o.optInt("custom_end", 0xFFD94E73) | 0xFF000000;
         s.customStyle = ContrastUtils.clampInt(o.optInt("custom_style", 0), 0, 2);
+        s.blurPct = ContrastUtils.clampInt(o.optInt("blur_pct", 0), 0, 100);
+        s.dimPct = ContrastUtils.clampInt(o.optInt("dim_pct", 0), 0, 75);
+        s.satPct = ContrastUtils.clampInt(o.optInt("sat_pct", 100), 0, 200);
+        s.blurVignette = o.optBoolean("blur_vignette", false);
         s.easyMode = o.optBoolean("easy_mode", false);
         s.language = "ml".equals(o.optString("language", "en")) ? "ml" : "en";
         String target = o.optString("theme_target", ThemeTargetRegistry.DEFAULT_TARGET_ID);

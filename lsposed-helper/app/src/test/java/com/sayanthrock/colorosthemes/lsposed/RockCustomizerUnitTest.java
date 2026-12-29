@@ -136,11 +136,20 @@ public class RockCustomizerUnitTest {
         s.disableBlurs = true;
         s.iconBlacklist = "nfc,cast";
 
+        s.blurPct = 45;
+        s.dimPct = 20;
+        s.satPct = 130;
+        s.blurVignette = true;
+
         String json = BackupCodec.encode(s).toString();
         BackupCodec.Snapshot decoded = BackupCodec.decode(json);
         assertEquals(3, decoded.accent);
         assertEquals("amoled", decoded.uiMode);
         assertEquals(5, decoded.gradient);
+        assertEquals(45, decoded.blurPct);
+        assertEquals(20, decoded.dimPct);
+        assertEquals(130, decoded.satPct);
+        assertTrue(decoded.blurVignette);
         assertTrue(decoded.easyMode);
         assertEquals("ml", decoded.language);
         assertEquals("theme_store_assets", decoded.themeTargetId);
@@ -154,11 +163,16 @@ public class RockCustomizerUnitTest {
         assertEquals("nfc,cast", decoded.iconBlacklist);
 
         // Bounds clamping on malicious/corrupt values
-        String weird = "{\"app\":\"rock-customizer\",\"accent\":99,\"font_scale\":50.0,"
+        String weird = "{\"app\":\"rock-customizer\",\"accent\":99,\"gradient\":99,"
+                + "\"blur_pct\":250,\"dim_pct\":99,\"sat_pct\":500,\"font_scale\":50.0,"
                 + "\"brightness\":999,\"screen_timeout_ms\":1,\"theme_target\":\"/system\","
                 + "\"ui_mode\":\"bogus\",\"animation_scale\":\"evil;rm -rf /\"}";
         BackupCodec.Snapshot clamped = BackupCodec.decode(weird);
-        assertEquals(7, clamped.accent);
+        assertEquals(8, clamped.accent);
+        assertEquals(9, clamped.gradient);
+        assertEquals(100, clamped.blurPct);
+        assertEquals(75, clamped.dimPct);
+        assertEquals(200, clamped.satPct);
         assertEquals(1.50f, clamped.fontScale, 0.01f);
         assertEquals(255, clamped.brightness);
         assertEquals(15000, clamped.screenTimeoutMs);
@@ -170,5 +184,36 @@ public class RockCustomizerUnitTest {
     @Test(expected = JSONException.class)
     public void backupCodecRejectsForeignJson() throws Exception {
         BackupCodec.decode("{\"app\":\"other-app\"}");
+    }
+
+    @Test
+    public void blurEngineSoftensEdgesAndPreservesSolidColor() {
+        assertEquals(0, BlurEngine.radiusForPercent(0, 240));
+        assertTrue(BlurEngine.radiusForPercent(60, 240) > 0);
+
+        int w = 24, h = 24;
+        int[] solid = new int[w * h];
+        java.util.Arrays.fill(solid, 0xFF7B1E3A);
+        BlurEngine.blurInPlace(solid, w, h, 4);
+        assertEquals(0xFF7B1E3A, solid[w * h / 2]);
+
+        int[] edge = new int[w * h];
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                edge[y * w + x] = x < w / 2 ? 0xFF000000 : 0xFFFFFFFF;
+            }
+        }
+        BlurEngine.blurInPlace(edge, w, h, 4);
+        int midRed = (edge[(h / 2) * w + (w / 2)] >>> 16) & 0xFF;
+        assertTrue("Expected softened midpoint pixel, got " + midRed, midRed > 40 && midRed < 220);
+    }
+
+    @Test
+    public void iconStudioGeneratesCrispMonograms() {
+        assertEquals("WH", IconStudio.monogramText("WhatsApp"));
+        assertEquals("GP", IconStudio.monogramText("Google Photos"));
+        assertEquals("X", IconStudio.monogramText("X"));
+        assertEquals("R", IconStudio.monogramText("   "));
+        assertEquals("R", IconStudio.monogramText(null));
     }
 }

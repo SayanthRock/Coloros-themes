@@ -48,6 +48,19 @@
         <package android:name="com.android.systemui" />
         <package android:name="com.android.settings" />
 
+        <!-- Popular third-party launchers (for icon-pack detection) -->
+        <package android:name="com.teslacoilsw.launcher" />
+        <package android:name="bitpit.launcher" />
+        <package android:name="ch.deletescape.lawnchair.plah" />
+        <package android:name="app.lawnchair" />
+        <package android:name="ginlemon.flowerfree" />
+        <package android:name="com.actionlauncher.playstore" />
+
+        <!-- Needed so Custom Home-Screen Icon Studio can list installed launchable apps without root -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.HOME" />
@@ -67,7 +80,7 @@
             android:value="true" />
         <meta-data
             android:name="xposeddescription"
-            android:value="Rock ColorOS Customizer — Safe theme, display, status bar &amp; systemless toolkit for OPPO, realme, and OnePlus" />
+            android:value="Rock ColorOS Customizer — Safe theme, blurred wallpaper, icon studio &amp; systemless toolkit for OPPO, realme, and OnePlus" />
         <meta-data
             android:name="xposedminversion"
             android:value="93" />
@@ -79,11 +92,85 @@
             android:name=".MainActivity"
             android:configChanges="uiMode|orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="true"
-            android:windowSoftInputMode="adjustResize">
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Live App Logo Switcher aliases (100% no root) -->
+        <activity-alias
+            android:name=".MainActivityDefault"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".MainActivityWine"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_logo_wine"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".MainActivityEmerald"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_logo_emerald"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".MainActivityOxygen"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_logo_oxygen"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".MainActivityOled"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_logo_oled"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".MainActivityMono"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_logo_mono"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
     </application>
 </manifest>

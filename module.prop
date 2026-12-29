@@ -1,6 +1,6 @@
 id=coloros_themes_rock
 name=ColorOS Themes Rock
-version=v3.0.0
-versionCode=18
+version=v3.1.0
+versionCode=19
 author=Sayanth Rock
-description=Rock ColorOS Customizer v3.0.0 — complete non-rooted, ADB/Shizuku, and rooted systemless customization suite for OPPO ColorOS, realme UI, OnePlus OxygenOS, and Android 8–17. Systemless-only policy, safe rollback, zero direct system partition writes.
+description=Rock ColorOS Customizer v3.1.0 — redesigned UI, blurred wallpaper studio, live 6-logo switcher (incl. Wine Velvet), no-root custom home-screen Icon Studio, and full ADB/Shizuku/Root toolkit for OPPO ColorOS, realme UI, and OnePlus OxygenOS.
