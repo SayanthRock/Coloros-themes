@@ -8,6 +8,9 @@
         android:name="android.permission.WRITE_SECURE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
 
     <queries>
         <!-- Root managers & hook / ADB frameworks -->
@@ -47,6 +50,27 @@
         <package android:name="com.android.wallpaper.livepicker" />
         <package android:name="com.android.systemui" />
         <package android:name="com.android.settings" />
+        <!-- Device Center brand apps -->
+        <package android:name="com.oplus.camera" />
+        <package android:name="com.oneplus.camera" />
+        <package android:name="com.oppo.camera" />
+        <package android:name="com.coloros.gallery3d" />
+        <package android:name="com.oneplus.gallery" />
+        <package android:name="com.oppo.gallery" />
+        <package android:name="com.oplus.gallery" />
+        <package android:name="com.coloros.filemanager" />
+        <package android:name="com.oneplus.filemanager" />
+        <package android:name="com.oppo.filemanager" />
+        <package android:name="com.oplus.filemanager" />
+        <package android:name="com.oplus.safecenter" />
+        <package android:name="com.coloros.safecenter" />
+        <package android:name="com.oneplus.security" />
+        <package android:name="com.coloros.eyeprotect" />
+        <package android:name="com.oneplus.gamespace" />
+        <package android:name="com.oppo.ota" />
+        <package android:name="com.oneplus.softwareupdate" />
+        <package android:name="com.coloros.backuprestore" />
+        <package android:name="com.oplus.backuprestore" />
 
         <!-- Popular third-party launchers (for icon-pack detection) -->
         <package android:name="com.teslacoilsw.launcher" />

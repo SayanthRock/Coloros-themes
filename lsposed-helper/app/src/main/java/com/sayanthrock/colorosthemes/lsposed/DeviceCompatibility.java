@@ -264,6 +264,15 @@ public final class DeviceCompatibility {
                 {"com.oplus.notificationmanager", "Notification Manager", "System"},
                 {"com.oplus.games", "Game Space / Games", "System"},
                 {"com.oplus.ota", "Software Update (OTA)", "Protected"},
+                {"com.oplus.camera", "Camera (OPlus)", "Device"},
+                {"com.oneplus.camera", "Camera (OnePlus)", "Device"},
+                {"com.coloros.gallery3d", "Gallery (ColorOS)", "Device"},
+                {"com.oneplus.gallery", "Gallery (OnePlus)", "Device"},
+                {"com.coloros.filemanager", "File Manager (ColorOS)", "Device"},
+                {"com.oneplus.filemanager", "File Manager (OnePlus)", "Device"},
+                {"com.oplus.safecenter", "Phone Manager (OPlus)", "Device"},
+                {"com.coloros.safecenter", "Phone Manager (ColorOS)", "Device"},
+                {"com.oneplus.opbackup", "Clone Phone / Backup", "Device"},
                 {"com.topjohnwu.magisk", "Magisk", "Root"},
                 {"me.weishu.kernelsu", "KernelSU", "Root"},
                 {"com.rifsxd.ksunext", "KernelSU Next", "Root"},
@@ -304,6 +313,50 @@ public final class DeviceCompatibility {
         sb.append("LSPosed Manager: ").append(firstNonEmpty(lsposedPackage(context), "none")).append('\n');
         sb.append("Shizuku: ").append(hasShizuku(context) ? "installed" : "none").append('\n');
         return sb.toString();
+    }
+
+    /** Full honest device report for Device Center; blanks stay "unknown". */
+    public static String fullDeviceReport(Context context) {
+        StringBuilder sb = new StringBuilder(supportReport(context));
+        sb.append(DeviceCenter.line("Product", Build.PRODUCT));
+        sb.append(DeviceCenter.line("Hardware / Board", Build.HARDWARE + " / " + Build.BOARD));
+        sb.append(DeviceCenter.line("Bootloader", Build.BOOTLOADER));
+        sb.append(DeviceCenter.line("Baseband (radio)", Build.getRadioVersion()));
+        sb.append(DeviceCenter.line("Kernel", System.getProperty("os.version", "")));
+        sb.append(DeviceCenter.line("CPU ABIs", join(Build.SUPPORTED_ABIS)));
+        sb.append(DeviceCenter.line("Fingerprint", Build.FINGERPRINT));
+        sb.append(DeviceCenter.line("OPlus ROM prop", systemProperty("ro.build.version.oplusrom")));
+        sb.append(DeviceCenter.line("realme UI prop", systemProperty("ro.build.version.realmeui")));
+        sb.append(DeviceCenter.line("OxygenOS prop", systemProperty("ro.oxygen.version")));
+        sb.append(DeviceCenter.line("Locale", Locale.getDefault().toLanguageTag()));
+        sb.append(DeviceCenter.line("Uptime", DeviceCenter.formatUptime(
+                android.os.SystemClock.elapsedRealtime())));
+        return sb.toString();
+    }
+
+    private static String join(String[] values) {
+        if (values == null || values.length == 0) return "";
+        StringBuilder sb = new StringBuilder();
+        for (String v : values) {
+            if (sb.length() > 0) sb.append(", ");
+            sb.append(v);
+        }
+        return sb.toString();
+    }
+
+    /** Launch the first installed package from a DeviceCenter brand group. */
+    public static boolean openBrandApp(Context context, String[] group) {
+        for (int i = 1; i < group.length; i++) {
+            if (isPackageInstalled(context, group[i]) && launchPackage(context, group[i])) return true;
+        }
+        return false;
+    }
+
+    public static boolean brandAppInstalled(Context context, String[] group) {
+        for (int i = 1; i < group.length; i++) {
+            if (isPackageInstalled(context, group[i])) return true;
+        }
+        return false;
     }
 
     // ---------- safe launchers & deep links ----------

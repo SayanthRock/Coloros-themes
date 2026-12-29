@@ -236,7 +236,7 @@ public class RockCustomizerUnitTest {
 
         String xml = ThemePackCodec.buildThemeInfoXml(pack);
         assertTrue(xml.contains("<OplusSmartPhoneThemeInfo>"));
-        assertTrue(xml.contains("<VersionName>3.2.0</VersionName>"));
+        assertTrue(xml.contains("<VersionName>3.3.0</VersionName>"));
         assertTrue(xml.contains("<package name=\"wallpaper\" version=\"1\" />"));
         assertTrue(xml.contains("<package name=\"rock_theme\" version=\"1\" />"));
         assertEquals("Sayanth", ThemePackCodec.extractXmlTag(xml, "Author"));
@@ -260,5 +260,25 @@ public class RockCustomizerUnitTest {
             assertTrue("Description truncated unexpectedly for " + p.id, p.description.length() > 50);
         }
         assertEquals("wine-velvet", ThemeLibrary.findById("wine-velvet").id);
+    }
+
+    @Test
+    public void deviceCenterValidatesPackagesAndFormatsHonestly() {
+        assertEquals("com.oplus.themestore", DeviceCenter.validPackage(" com.oplus.themestore "));
+        assertEquals("", DeviceCenter.validPackage("com.oplus.themestore; reboot"));
+        assertEquals("", DeviceCenter.validPackage("single"));
+        assertEquals("", DeviceCenter.validPackage(null));
+        assertEquals("cmd overlay enable com.example.overlay",
+                DeviceCenter.overlayCommand("com.example.overlay", true));
+        assertEquals("", DeviceCenter.overlayCommand("bad;rm", true));
+        assertEquals("pm disable-user --user 0 com.example.app",
+                DeviceCenter.appStateCommand("com.example.app", false));
+        assertEquals("pm enable com.example.app",
+                DeviceCenter.appStateCommand("com.example.app", true));
+        assertEquals("0m", DeviceCenter.formatUptime(-5L));
+        assertEquals("2h 5m", DeviceCenter.formatUptime((2L * 60 + 5) * 60000L));
+        assertEquals("1d 0h 0m", DeviceCenter.formatUptime(1440L * 60000L));
+        assertEquals("Kernel: unknown\n", DeviceCenter.line("Kernel", "  "));
+        assertTrue(DeviceCenter.BRAND_APPS.length >= 12);
     }
 }

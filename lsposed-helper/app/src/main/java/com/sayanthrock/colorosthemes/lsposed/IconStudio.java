@@ -74,7 +74,7 @@ public final class IconStudio {
     };
 
     public static final String[] SHAPE_NAMES = {"Squircle", "Circle", "Rounded", "Teardrop", "Diamond"};
-    public static final String[] STYLE_NAMES = {"Framed", "Glass", "Tinted", "Monogram"};
+    public static final String[] STYLE_NAMES = {"Framed", "Glass", "Tinted", "Monogram", "Neon Ring", "Duotone", "Outline", "Gallery Photo"};
 
     public static final int[] ICON_PALETTE = {
             0xFF161922, 0xFF5E172E, 0xFF0B3B31, 0xFF0D2C66,
@@ -181,6 +181,12 @@ public final class IconStudio {
             bg.setShader(new LinearGradient(0, 0, s, s,
                     ContrastUtils.withAlpha(ContrastUtils.blend(bgColor, 0xFFFFFFFF, 0.25f), 0xE8),
                     ContrastUtils.withAlpha(bgColor, 0xCC), Shader.TileMode.CLAMP));
+        } else if (style == 4) {
+            bg.setColor(0xFF07090F);
+        } else if (style == 5) {
+            bg.setShader(new LinearGradient(0, 0, s, s, bgColor, fgColor, Shader.TileMode.CLAMP));
+        } else if (style == 6) {
+            bg.setColor(ContrastUtils.withAlpha(bgColor, 0x22));
         } else {
             bg.setShader(new LinearGradient(0, 0, s, s,
                     ContrastUtils.blend(bgColor, 0xFFFFFFFF, 0.14f),
@@ -210,7 +216,7 @@ public final class IconStudio {
             Drawable copy = sourceIcon.getConstantState() != null
                     ? sourceIcon.getConstantState().newDrawable().mutate()
                     : sourceIcon;
-            if (style == 2) {
+            if (style == 2 || style == 6 || style == 4) {
                 float r = ((fgColor >>> 16) & 0xFF) / 255f;
                 float g = ((fgColor >>> 8) & 0xFF) / 255f;
                 float b = (fgColor & 0xFF) / 255f;
@@ -233,6 +239,45 @@ public final class IconStudio {
         rim.setStyle(Paint.Style.STROKE);
         rim.setStrokeWidth(Math.max(2f, s * 0.018f));
         rim.setColor(style == 1 ? 0x66FFFFFF : ContrastUtils.withAlpha(fgColor, 0x33));
+        if (style == 4) {
+            rim.setColor(ContrastUtils.withAlpha(fgColor, 0x55));
+            rim.setStrokeWidth(Math.max(6f, s * 0.055f));
+            canvas.drawPath(clip, rim);
+            rim.setColor(fgColor);
+            rim.setStrokeWidth(Math.max(2f, s * 0.02f));
+        } else if (style == 6) {
+            rim.setColor(fgColor);
+            rim.setStrokeWidth(Math.max(3f, s * 0.035f));
+        }
+        canvas.drawPath(clip, rim);
+        return bmp;
+    }
+
+    /** Gallery-photo icon: center-crops the user's own image into the chosen shape. No root. */
+    public static Bitmap renderPhotoIcon(int sizePx, Bitmap photo, int shape) {
+        int s = Math.max(96, Math.min(512, sizePx));
+        Bitmap bmp = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bmp);
+        float pad = s * 0.04f;
+        RectF rect = new RectF(pad, pad, s - pad, s - pad);
+        Path clip = buildShapePath(rect, shape);
+        canvas.save();
+        canvas.clipPath(clip);
+        if (photo != null && !photo.isRecycled()) {
+            int side = Math.min(photo.getWidth(), photo.getHeight());
+            int x = (photo.getWidth() - side) / 2;
+            int y = (photo.getHeight() - side) / 2;
+            canvas.drawBitmap(photo, new android.graphics.Rect(x, y, x + side, y + side), rect, null);
+        } else {
+            Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
+            bg.setColor(0xFF161922);
+            canvas.drawRect(rect, bg);
+        }
+        canvas.restore();
+        Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
+        rim.setStyle(Paint.Style.STROKE);
+        rim.setStrokeWidth(Math.max(2f, s * 0.018f));
+        rim.setColor(0x66FFFFFF);
         canvas.drawPath(clip, rim);
         return bmp;
     }

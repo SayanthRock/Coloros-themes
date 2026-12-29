@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.3.0 (2026-12-29)
+
+### Added & Improved
+- Added **Device Center** (Power → Device) for OPPO / realme / OnePlus: full device report with copy/share, 15 brand-app tiles (Theme Store, Camera, Gallery, Files, Phone Manager, Game Space, Software Update, Clone Phone…) with honest installed state, 24 real settings pages, torch and DND-aware Ring/Vibrate/Silent, plus root/ADB device tools (getprop skin, dumpsys battery, wm size/density, getenforce, validated overlay/app enable-disable, reboot/recovery/bootloader with confirm). See `docs/DEVICE_CENTER_AUDIT.md`.
+- Package scanner now also covers camera/gallery/files/phone-manager/backup packages; manifest queries + MODIFY_AUDIO_SETTINGS/VIBRATE/flash feature added.
+- Unit tests expanded to 13 (`DeviceCenter` package validation, commands, uptime, honest report lines). App/module bumped to v3.3.0 (versionCode 21).
+
 ## v3.2.0 (2026-12-29)
 
 ### Added & Improved
