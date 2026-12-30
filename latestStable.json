@@ -3,11 +3,11 @@
   "project": "ColorOS Themes Rock",
   "packageId": "coloros_themes_rock",
   "channel": "stable",
-  "version": "v3.2.0",
-  "versionCode": 20,
-  "helperApkVersion": "3.2.0",
-  "helperApkVersionCode": 20,
-  "status": "rock-customizer-v3-2-ready",
+  "version": "v3.3.0",
+  "versionCode": 21,
+  "helperApkVersion": "3.3.0",
+  "helperApkVersionCode": 21,
+  "status": "rock-customizer-v3-3-ready",
   "releaseLevel": "Stable",
   "recommendedForCustomers": true,
   "requiresRoot": false,
@@ -27,14 +27,13 @@
   "featureLabelsRequired": true,
   "systemlessOnly": true,
   "safetyMessage": "Works on both non-rooted and rooted devices. Standard tools need no root; ADB/Shizuku (WRITE_SECURE_SETTINGS) unlocks animation scales, blur lag-fix, and status bar icon controls; Magisk/KernelSU/APatch root unlocks DPI, overlay exploration, SystemUI restart, and safe systemless module tools. Test OEM-specific keys per phone and ROM.",
-  "downloadUrl": "https://github.com/SayanthRock/Coloros-themes/releases/tag/v3.2.0",
+  "downloadUrl": "https://github.com/SayanthRock/Coloros-themes/releases/tag/v3.3.0",
   "changelog": [
-    "Added full in-app Theme Center with 3 sub-tabs: Store (8 curated complete Theme Packs + My Themes), Wallpaper (blur/frost studio), and Builder (create, save, export, and share custom .theme packs).",
-    "Added 8 built-in 1-tap Theme Packs (Wine Velvet, Desert Sand Rock, Midnight OLED, Emerald Horizon, Oxygen Frost, Solar Ember, Paper Minimal, Cosmic Violet) applying UI mode, accent, crisp Lock + blurred Home wallpapers, matching app logo, and icon studio colors.",
-    "Added MyThemesStore (up to 30 customer-created/imported themes persisted locally) with apply, export, share, and delete actions.",
-    "Added real OplusSmartPhoneThemeInfo .theme archive export (themeInfo.xml, rock_theme.json, colors.xml, wallpaper, lock_wallpaper, picture/preview.png) validated by scripts/inspect-theme-package.py.",
-    "Added safe in-app .theme import with rich preview strip (Lock, Home, previews), XXE-safe XML tag reading, zip-slip protection, 1-tap apply & save for Rock packs, and Set Lock / Set Home / Blur Home for third-party .theme wallpapers.",
-    "Added read-only ThemeShareProvider (content:// authority confined to cacheDir/shared_themes) for direct sharing via WhatsApp, Telegram, Nearby Share, or Drive.",
-    "Expanded JUnit 4 test suite to 12/12 passing tests and bumped app/module to v3.2.0 (versionCode 20)."
+    "Added Device Center (Power -> Device) for OPPO / realme / OnePlus: honest device report with copy/share, 15 brand-app tiles with Installed / Not-on-this-phone status, 24 real settings pages, torch, DND-aware Ring/Vibrate/Silent, and root/ADB device tools (skin getprop, battery/display dumps, SELinux read, validated overlay and app enable/disable, confirm-gated reboot/recovery/bootloader).",
+    "Expanded Icon Studio to 8 original styles (Framed, Glass, Tinted, Monogram, Neon Ring, Duotone, Outline, Gallery Photo) with gallery image shortcut pinning (no root).",
+    "Added About-phone image preview tool (no-root Home wallpaper fallback + root/overlay honesty note) and Theme Mixing between own saved/built-in themes (check dialog, apply, and save).",
+    "Expanded package scanner and manifest queries for camera, gallery, files, phone manager, and backup apps, plus MODIFY_AUDIO_SETTINGS/VIBRATE/camera flash feature.",
+    "Retained full v3.2.0 in-app Theme Center (8 built-in packs, My Themes, .theme import/export/share), blurred wallpaper studio, and live 6-logo switcher (incl. Wine Velvet).",
+    "Expanded JUnit 4 test suite to 13/13 passing tests and bumped app/module to v3.3.0 (versionCode 21)."
   ]
 }
