@@ -1,6 +1,10 @@
-# Rock ColorOS Customizer v3.x (Current: v3.3.0)
+# Rock ColorOS Customizer v3.x (Current: v3.3.1)
 
 Brand-new standalone app replacing the old v1/v2 monolithic activity and removing unused legacy screens.
+
+## Fixed in v3.3.1
+- Unified version generation using `BuildConfig.VERSION_NAME` / `BuildConfig.VERSION_CODE` across `ThemePackCodec`, `ThemeModuleBuilder`, and `RootEngine` (removing stale `v3.0.0` / `18` / `20` literals).
+- Updated `MainActivity` class docs and dynamic `BuildConfig` assertions in `RockCustomizerUnitTest` (`13/13` passing).
 
 ## Added in v3.3.0
 - **Device Center** (Power → `Device`): full honest device report with copy/share, 15 OPPO/realme/OnePlus brand-app tiles with Installed / Not-on-this-phone status, 24 real settings pages, torch, DND-aware Ring/Vibrate/Silent, and root/ADB device tools (`getprop`, `dumpsys battery`, `wm size`/`density`, `getenforce`, validated overlay/app enable-disable, confirm-gated reboot/recovery/bootloader). See `docs/DEVICE_CENTER_AUDIT.md`.

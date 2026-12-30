@@ -258,7 +258,7 @@ public final class RootEngine {
     public static String buildAdbBatchScript(Context context, BackupCodec.Snapshot snap) {
         String pkg = context.getPackageName();
         StringBuilder sb = new StringBuilder();
-        sb.append("# Rock ColorOS Customizer v3.0.0 — ADB / Shizuku Script\n");
+        sb.append("# Rock ColorOS Customizer v").append(BuildConfig.VERSION_NAME.replace("-debug", "")).append(" — ADB / Shizuku Script\n");
         sb.append("adb shell appops set ").append(pkg).append(" WRITE_SETTINGS allow\n");
         sb.append("adb shell pm grant ").append(pkg).append(" android.permission.WRITE_SECURE_SETTINGS\n");
         sb.append("adb shell settings put system font_scale ").append(String.format(Locale.US, "%.2f", snap.fontScale)).append('\n');

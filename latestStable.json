@@ -3,11 +3,11 @@
   "project": "ColorOS Themes Rock",
   "packageId": "coloros_themes_rock",
   "channel": "stable",
-  "version": "v3.3.0",
-  "versionCode": 21,
-  "helperApkVersion": "3.3.0",
-  "helperApkVersionCode": 21,
-  "status": "rock-customizer-v3-3-ready",
+  "version": "v3.3.1",
+  "versionCode": 22,
+  "helperApkVersion": "3.3.1",
+  "helperApkVersionCode": 22,
+  "status": "rock-customizer-v3-3-1-ready",
   "releaseLevel": "Stable",
   "recommendedForCustomers": true,
   "requiresRoot": false,
@@ -27,13 +27,10 @@
   "featureLabelsRequired": true,
   "systemlessOnly": true,
   "safetyMessage": "Works on both non-rooted and rooted devices. Standard tools need no root; ADB/Shizuku (WRITE_SECURE_SETTINGS) unlocks animation scales, blur lag-fix, and status bar icon controls; Magisk/KernelSU/APatch root unlocks DPI, overlay exploration, SystemUI restart, and safe systemless module tools. Test OEM-specific keys per phone and ROM.",
-  "downloadUrl": "https://github.com/SayanthRock/Coloros-themes/releases/tag/v3.3.0",
+  "downloadUrl": "https://github.com/SayanthRock/Coloros-themes/releases/tag/v3.3.1",
   "changelog": [
-    "Added Device Center (Power -> Device) for OPPO / realme / OnePlus: honest device report with copy/share, 15 brand-app tiles with Installed / Not-on-this-phone status, 24 real settings pages, torch, DND-aware Ring/Vibrate/Silent, and root/ADB device tools (skin getprop, battery/display dumps, SELinux read, validated overlay and app enable/disable, confirm-gated reboot/recovery/bootloader).",
-    "Expanded Icon Studio to 8 original styles (Framed, Glass, Tinted, Monogram, Neon Ring, Duotone, Outline, Gallery Photo) with gallery image shortcut pinning (no root).",
-    "Added About-phone image preview tool (no-root Home wallpaper fallback + root/overlay honesty note) and Theme Mixing between own saved/built-in themes (check dialog, apply, and save).",
-    "Expanded package scanner and manifest queries for camera, gallery, files, phone manager, and backup apps, plus MODIFY_AUDIO_SETTINGS/VIBRATE/camera flash feature.",
-    "Retained full v3.2.0 in-app Theme Center (8 built-in packs, My Themes, .theme import/export/share), blurred wallpaper studio, and live 6-logo switcher (incl. Wine Velvet).",
-    "Expanded JUnit 4 test suite to 13/13 passing tests and bumped app/module to v3.3.0 (versionCode 21)."
+    "Unified all generated version labels to derive from BuildConfig.VERSION_NAME / BuildConfig.VERSION_CODE (fixes stale v3.0.0/versionCode 18 in ThemeModuleBuilder, stale VersionCode 20 in ThemePackCodec, and stale v3.0.0 header in RootEngine ADB scripts).",
+    "Updated MainActivity class documentation and JUnit 4 assertions to match BuildConfig dynamically (13/13 tests passing).",
+    "Retained full v3.3.0 feature set: Device Center (Power -> Device), 8-style Icon Studio (incl. Gallery Photo), About-phone image preview, Theme Mixing, in-app Theme Center (8 built-in packs + My Themes + .theme import/export/share), blurred wallpaper studio, and live 6-logo switcher (incl. Wine Velvet)."
   ]
 }

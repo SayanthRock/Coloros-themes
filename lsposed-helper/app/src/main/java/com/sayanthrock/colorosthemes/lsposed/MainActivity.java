@@ -55,15 +55,15 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Rock ColorOS Customizer v3.1.0 — standalone toolkit for OPPO (ColorOS),
+ * Rock ColorOS Customizer v3.3.1 — standalone toolkit for OPPO (ColorOS),
  * realme (realme UI), OnePlus (OxygenOS), and Android 8–17 devices.
  *
  * Tabs:
  *   0 Home   — Hero, active logo, capabilities, quick studio, live gauges, OEM shortcuts
- *   1 Theme  — Blurred/Frosted Wallpaper Studio, Lock/Home live preview, 10 gradients, custom studio, appearance, module builder
- *   2 Icons  — Live 6-Logo Switcher (incl. Wine Velvet) + No-Root Custom Home-Screen Icon Studio
+ *   1 Theme  — Store (8 packs, My Themes, Theme Mix), Wallpaper Blur Studio, .theme Builder & Import
+ *   2 Icons  — Live 6-Logo Switcher (incl. Wine Velvet) + No-Root Custom Icon Studio (8 styles incl. Gallery Photo)
  *   3 Tweaks — Dual-path display, smoothness, status bar icon blacklist, live volume sliders & haptics
- *   4 Power  — Sub-tabs: Root & Backup | Diagnostics & Help
+ *   4 Power  — Sub-tabs: Root & Backup | Device Center | Diagnostics & Help
  */
 public class MainActivity extends Activity {
 

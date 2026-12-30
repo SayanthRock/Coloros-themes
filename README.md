@@ -1,8 +1,11 @@
-# Rock ColorOS Customizer v3.3.0
+# Rock ColorOS Customizer v3.3.1
 
 Standalone customization app for **OPPO (ColorOS), realme (realme UI), OnePlus (OxygenOS)**, and every Android 8.0–17 device. Free, no ads, zero fake toggles.
 
-## New in v3.3.0
+## New in v3.3.1
+- **Unified versioning from `BuildConfig`**: generated `.theme` metadata (`ThemePackCodec`), systemless module ZIPs (`ThemeModuleBuilder`), and ADB batch scripts (`RootEngine`) now always emit the exact app `versionName` and `versionCode` (fixes stale `v3.0.0` / `versionCode 18` and `VersionCode 20` labels).
+
+## Included from v3.3.0
 - **Device Center** (Power → `Device`): full honest device report (skin props, kernel, baseband, ABIs, uptime — unknown stays unknown), 15 OPPO/realme/OnePlus brand-app tiles with Installed / Not-on-this-phone state, 24 real settings pages (About, Software update, Fingerprint/Face, VPN, Emergency…), torch + Ring/Vibrate/Silent (DND-aware), and root/ADB device tools (skin getprop, battery/display dumps, SELinux read, validated overlay enable/disable, app enable/disable with system-app warning, reboot/recovery/bootloader with confirm). Audit: `docs/DEVICE_CENTER_AUDIT.md`.
 
 ## Included from v3.2.0

@@ -110,7 +110,9 @@ public class RockCustomizerUnitTest {
         assertTrue(entries.containsKey("uninstall.sh"));
         assertTrue(entries.containsKey("config/settings.conf"));
         assertTrue(entries.containsKey("system_ext/media/themeInner/colors.xml"));
-        assertTrue(entries.get("module.prop").contains("version=v3.0.0"));
+        String expectedVer = BuildConfig.VERSION_NAME.replace("-debug", "");
+        assertTrue(entries.get("module.prop").contains("version=v" + expectedVer));
+        assertTrue(entries.get("module.prop").contains("versionCode=" + BuildConfig.VERSION_CODE));
         assertTrue(entries.get("config/settings.conf").contains("ROOTD_SYSTEMLESS_ONLY=true"));
         assertTrue(entries.get("config/settings.conf").contains("REFRESH_RATE=120"));
         assertTrue(entries.get("config/settings.conf").contains("ANIMATION_SCALE=fast"));
@@ -236,7 +238,10 @@ public class RockCustomizerUnitTest {
 
         String xml = ThemePackCodec.buildThemeInfoXml(pack);
         assertTrue(xml.contains("<OplusSmartPhoneThemeInfo>"));
-        assertTrue(xml.contains("<VersionName>3.3.0</VersionName>"));
+        String expectedVer = BuildConfig.VERSION_NAME.replace("-debug", "");
+        assertTrue(xml.contains("<VersionName>" + expectedVer + "</VersionName>"));
+        assertTrue(xml.contains("<VersionCode>" + BuildConfig.VERSION_CODE + "</VersionCode>"));
+        assertTrue(xml.contains("<EditorVersion>Rock-Customizer-" + expectedVer + "</EditorVersion>"));
         assertTrue(xml.contains("<package name=\"wallpaper\" version=\"1\" />"));
         assertTrue(xml.contains("<package name=\"rock_theme\" version=\"1\" />"));
         assertEquals("Sayanth", ThemePackCodec.extractXmlTag(xml, "Author"));

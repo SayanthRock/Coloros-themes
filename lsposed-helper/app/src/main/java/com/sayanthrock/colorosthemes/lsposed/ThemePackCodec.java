@@ -146,6 +146,7 @@ public final class ThemePackCodec {
         String uuid = UUID.nameUUIDFromBytes(safeId(t.id).getBytes(java.nio.charset.StandardCharsets.UTF_8))
                 .toString().toUpperCase(Locale.US);
         String pkg = "com.sayanthrock.theme." + safeId(t.id).replace('-', '_');
+        String ver = BuildConfig.VERSION_NAME.replace("-debug", "");
         return "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
                 + "<OplusSmartPhoneThemeInfo>\n"
                 + "    <Author>" + xmlEscape(t.author) + "</Author>\n"
@@ -153,9 +154,9 @@ public final class ThemePackCodec {
                 + "    <Description>" + xmlEscape(t.description) + "</Description>\n"
                 + "    <UUID>" + uuid + "</UUID>\n"
                 + "    <PackageName>" + pkg + "</PackageName>\n"
-                + "    <VersionName>3.3.0</VersionName>\n"
-                + "    <VersionCode>20</VersionCode>\n"
-                + "    <EditorVersion>Rock-Customizer-3.3.0</EditorVersion>\n"
+                + "    <VersionName>" + ver + "</VersionName>\n"
+                + "    <VersionCode>" + BuildConfig.VERSION_CODE + "</VersionCode>\n"
+                + "    <EditorVersion>Rock-Customizer-" + ver + "</EditorVersion>\n"
                 + "    <LastModifyTime>" + date + "</LastModifyTime>\n"
                 + "    <packageInfo>\n"
                 + "        <package name=\"wallpaper\" version=\"1\" />\n"

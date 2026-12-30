@@ -1,5 +1,15 @@
 # Changelog
 
+## v3.3.1 (2026-12-30)
+
+### Fixed
+- Derived all generated version labels dynamically from `BuildConfig.VERSION_NAME` / `BuildConfig.VERSION_CODE` (stripping `-debug` on debug builds):
+  - `ThemePackCodec.buildThemeInfoXml`: fixed stale `<VersionCode>20</VersionCode>` mismatch alongside `<VersionName>` and `<EditorVersion>`.
+  - `ThemeModuleBuilder`: fixed stale `v3.0.0` / `versionCode=18` across generated `module.prop`, `config/settings.conf`, `colors.xml`, `customize.sh`, and `README.md`.
+  - `RootEngine.buildAdbBatchScript`: fixed stale `v3.0.0` script header.
+- Updated `MainActivity` class documentation and JUnit 4 assertions in `RockCustomizerUnitTest` to verify `BuildConfig` versions dynamically (`13/13` passing).
+- Bumped app and module version to `v3.3.1` (`versionCode 22`).
+
 ## v3.3.0 (2026-12-29)
 
 ### Added & Improved
